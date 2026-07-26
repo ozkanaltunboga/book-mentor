@@ -125,6 +125,8 @@ verilmiş mühendislik tahminidir.
   doğrulandı.
 - Uzak deponun boş olduğu ve hesap yetkisinin `ADMIN` olduğu doğrulandı.
 - Yerel depo `main` dalında başlatıldı ve SSH `origin` bağlantısı kuruldu.
+- İlk kaynak anlık görüntüsü `5cf6b6d` commit'iyle uzak `main` dalına push
+  edildi.
 - Kaynak kontrolüne kullanıcı PDF'leri, SQLite verileri, bağımlılıklar, derleme
   ve kurucu çıktılarının girmemesi sağlandı.
 - Temiz klonda `test:desktop` çalışabilsin diye fixture ve paket üretimi
