@@ -1,0 +1,42 @@
+import { expect, test } from "@playwright/test";
+import path from "node:path";
+
+test("PDF'den kalıcı hâkimiyet ekranına tam dikey dilim", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('input[type="file"]').setInputFiles(path.resolve("fixtures/bookmentor-ornek.pdf"));
+  await page.getByRole("button", { name: "Kitabı analiz et" }).click();
+  await expect(page.getByText("ANALİZ TAMAMLANDI", { exact: false })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("img", { name: /çubuk grafiği/i })).toBeVisible();
+  await page.getByRole("link", { name: /İlk konuya başla/i }).click();
+  await expect(page.getByText("KULLANILAN KAYNAKLAR")).toBeVisible();
+  await page.getByLabel("Yanıtın").fill(
+    "Cache, tekrar kullanılan veriyi storage içinde tutarak speed ve latency performansını iyileştirir.",
+  );
+  await page.getByRole("button", { name: /rubrikle değerlendir/i }).click();
+  await expect(page.getByRole("heading", { name: "Alternatif ama doğru" })).toBeVisible();
+  await page.getByRole("link", { name: /Güncellenen ilerlemeyi gör/i }).click();
+  await expect(page.getByText("Öğrenmenin gerçek görünümü")).toBeVisible();
+  await expect(page.getByText("%20", { exact: true }).first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("%20", { exact: true }).first()).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "bookmentor-ornek" })).toBeVisible();
+});
+
+test("başarısız analiz yeniden denenebilir ve tüm verileriyle silinebilir", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('input[type="file"]').setInputFiles(path.resolve("fixtures/bookmentor-metinsiz.pdf"));
+  await page.getByRole("button", { name: "Kitabı analiz et" }).click();
+  await expect(page.getByText("ANALİZ DURDU", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/metin katmanı bulunamadı/i)).toBeVisible();
+  const bookId = new URL(page.url()).pathname.split("/").at(-1);
+
+  await page.getByRole("button", { name: "Yeniden dene" }).click();
+  await expect(page.getByText("ANALİZ DURDU", { exact: true })).toBeVisible({ timeout: 30_000 });
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Kitabı sil" }).click();
+  await expect(page).toHaveURL("/");
+  const response = await page.request.get(`/api/books/${bookId}`);
+  expect(response.status()).toBe(404);
+});

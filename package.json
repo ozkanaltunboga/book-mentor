@@ -1,0 +1,111 @@
+{
+  "name": "bookmentor",
+  "version": "0.1.0",
+  "description": "PDF kitapları kaynaklı ve ölçülebilir öğrenme yolculuklarına dönüştüren yerel masaüstü uygulaması.",
+  "author": "BookMentor",
+  "private": true,
+  "main": "desktop/main.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "pretest:desktop": "npm run fixture:create && npm run desktop:pack",
+    "test:desktop": "playwright test e2e-desktop/desktop-smoke.spec.ts --config=playwright.desktop.config.ts && playwright test e2e-desktop/development-upload.spec.ts --config=playwright.desktop.config.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "fixture:create": "tsx scripts/create-fixture.ts",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "native:electron": "node scripts/prepare-electron-native.mjs",
+    "desktop:dev": "npm run native:electron && cross-env NODE_ENV=development electron .",
+    "desktop:pack": "node scripts/package-desktop.mjs --dir",
+    "desktop:dist": "node scripts/package-desktop.mjs",
+    "desktop:dist:signed": "node scripts/package-signed-desktop.mjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "12.11.1",
+    "drizzle-orm": "0.45.2",
+    "lucide-react": "0.468.0",
+    "next": "16.2.12",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "recharts": "3.10.1",
+    "unpdf": "1.8.0",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.0",
+    "@types/better-sqlite3": "7.6.13",
+    "@types/node": "22.15.3",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "cross-env": "10.1.0",
+    "drizzle-kit": "0.31.10",
+    "electron": "39.8.10",
+    "electron-builder": "26.15.3",
+    "eslint": "9.39.1",
+    "eslint-config-next": "16.2.12",
+    "pdf-lib": "1.17.1",
+    "png-to-ico": "^3.0.2",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3",
+    "vitest": "4.1.10"
+  },
+  "overrides": {
+    "brace-expansion": "5.0.8",
+    "esbuild": "0.28.1",
+    "minimatch": "10.2.5",
+    "postcss": "8.5.23",
+    "sharp": "0.35.3"
+  },
+  "build": {
+    "appId": "com.bookmentor.desktop",
+    "productName": "BookMentor",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**/*",
+      "desktop/native/**/*.node"
+    ],
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**/*",
+      "build/icon.png",
+      ".next/**/*",
+      "drizzle/**/*",
+      "src/**/*",
+      "next.config.ts",
+      "package.json",
+      "node_modules/**/*",
+      "!node_modules/.cache/**/*",
+      "!**/*.map"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

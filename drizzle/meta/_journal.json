@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1785057929045,
+      "tag": "0000_solid_bloodscream",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1785083661719,
+      "tag": "0001_tiny_brood",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1785084775455,
+      "tag": "0002_analysis_status_backfill",
+      "breakpoints": true
+    }
+  ]
+}

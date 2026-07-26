@@ -1,0 +1,206 @@
+# BookMentor geliştirme ilerlemesi
+
+Son güncelleme: 2026-07-26
+
+Uygulama sürümü: `0.1.0`
+Ana şartname: `bookmentor_codex_devir_dokumani.md`
+
+## Bu dosyanın amacı
+
+Bu dosya “şu anda ne kadar ilerledik?” sorusunun kısa fakat kanıtlanabilir
+cevabıdır. Ürün gereksinimlerinin kaynağı değildir; kaynak şartname ile gerçek
+kod arasındaki ilerleme kaydıdır.
+
+## Yönetici özeti
+
+- İlk uçtan uca dikey dilim: **tamamlandı**
+- Windows masaüstü çalıştırma ve kurucu: **tamamlandı**
+- Günlük kullanılabilir kitaplık ve analiz yaşam döngüsü: **tamamlandı**
+- Tam ürün şartnamesine göre ağırlıklı MVP ilerlemesi: **yaklaşık %35**
+- Bir sonraki ana hedef: **gerçek yapılandırılmış AI sağlayıcısı + RAG + güçlü
+  kitap analizi**
+
+`%35` bir takvim veya test coverage ölçüsü değildir. Ürün şartnamesindeki
+özelliklerin kapsamı, derinliği, güvenlik riski ve bağımlılıkları dikkate alınarak
+verilmiş mühendislik tahminidir.
+
+## Alan bazında ilerleme
+
+| Alan | Tahmini durum | Kanıt / açıklama |
+|---|---:|---|
+| Masaüstü temel ve yerel veri | %85 | Electron, SQLite, migration, Windows kurucu ve paket testi var |
+| PDF yükleme ve dosya yönetimi | %80 | PDF doğrulama, 20 MB, 1500 sayfa, metin katmanı, silme var |
+| Analiz yaşam döngüsü | %75 | Kuyruk, aşama/yüzde, retry, restart ve hata ekranı var |
+| Kitap yapısı ve içerik analizi | %35 | Başlık gruplama ve kavram sıklığı var; gerçek semantik analiz yok |
+| RAG ve model orkestrasyonu | %20 | Kaynak sınırı ve sözleşmeler var; gerçek model/chunk indeksi yok |
+| Ders ve soru motoru | %35 | Mikro ders, örnek, açık uçlu soru ve rubrik var |
+| Adaptif öğretim | %10 | Çok aşamalı ipucu ve dinamik zorluk henüz yok |
+| Yerleştirme ve kişiselleştirme | %0 | Amaç, süre ve seviye testi henüz yok |
+| Hâkimiyet ve tekrar | %35 | Basit mastery/recall/review kaydı var; tam tekrar merkezi yok |
+| Görselleştirme | %40 | Analiz grafikleri, radar ve ısı haritası temeli var |
+| Güvenlik ve gizlilik | %45 | Yerel izolasyon ve girdi kontrolleri var; kapsamlı hardening yok |
+| Dağıtım ve operasyon | %55 | Windows kurucu var; Linux CI, imza ve auto-update yok |
+
+## Tamamlanan kullanıcı yolculuğu
+
+1. Kullanıcı Windows masaüstü uygulamasını açar.
+2. Metin katmanlı PDF seçer.
+3. Yükleme isteği analizi beklemeden kitabı kuyruğa alır.
+4. Kullanıcı analiz aşaması ve yüzdesini görür.
+5. Uygulama kapanırsa `pending/processing` iş yeniden açılışta bulunur.
+6. PDF sayfaları ve kaynak metin çıkarılır.
+7. Bölüm, konu ve kavram temeli oluşturulur.
+8. Grafiksel analiz ekranı gösterilir.
+9. Kullanıcı kaynaklı mikro derse girer.
+10. Açık uçlu soruyu kendi sözleriyle cevaplar.
+11. Rubrik tabanlı, Zod doğrulamalı değerlendirme yapılır.
+12. Alternatif geçerli cevap `alternative_correct` olabilir.
+13. Hâkimiyet ve tekrar tarihi güncellenir.
+14. İlerleme ekranı ve kitaplık kalıcı sonucu gösterir.
+
+## Tamamlanan teknik kilometre taşları
+
+### 1. Boş depodan modüler monolite geçiş
+
+- Next.js/React/TypeScript uygulama iskeleti
+- SQLite + Drizzle şema ve migration sistemi
+- Domain, servis, route handler ve UI sınırları
+- ADR kayıtları ve temel proje dokümantasyonu
+
+### 2. PDF ve kaynak zinciri
+
+- MIME/uzantı, `%PDF-` imzası, boyut ve sayfa sınırı
+- Şifreli, bozuk ve metin katmansız PDF hata kodları
+- Sayfa numarasıyla metin saklama
+- Konu ve kaynak referansı bağlantısı
+- Ham kitap metnini loglamama
+
+### 3. Öğrenme dikey dilimi
+
+- Deterministik yerel `LearningProvider`
+- Sürümü tanımlı ders, soru, rubrik ve değerlendirme çıktıları
+- Tek referans cevaba metin benzerliği kullanmama
+- Alternatif doğru, kısmi, kritik hata, yanlış ve belirsiz sınıfları
+- Hâkimiyet ve basit aralıklı tekrar
+
+### 4. Masaüstü dağıtımı
+
+- Electron sandbox ve context isolation
+- Yalnızca `127.0.0.1` üzerinde rastgele port
+- Windows NSIS kurucusu
+- BookMentor uygulama ikonu
+- Node ABI 127 / Electron ABI 140 için ayrı SQLite ikilileri
+- Testler için izole Electron userData dizinleri
+
+### 5. Kalıcı kitaplık ve analiz kuyruğu
+
+- `queued → validating → extracting → structuring → indexing → finalizing`
+- Kalıcı yüzde, hata, başlangıç ve tamamlanma zamanı
+- Açılışta yarım işi yeniden başlatma
+- Yeniden deneme ve tam silme
+- Eski kitapları yeni duruma taşıyan backfill migration
+
+## Değişiklik günlüğü
+
+### 2026-07-26 — Dokümantasyon tamamlanma kuralı
+
+- Her geliştirme ve düzeltmeden sonra ilgili devir belgelerinin aynı iş
+  kapsamında güncellenmesi zorunlu hale getirildi.
+- Kural `AGENTS.md`, `process.md` ve `docs/handover.md` içinde kalıcılaştırıldı.
+- İlerleme yüzdesi değişmedi; ürün davranışı veya çalışma kodu değiştirilmedi.
+- Doğrulama: Markdown bağlantı ve metin bütünlüğü kontrolü.
+- Kalan risk: Kuralın uygulanması süreç disiplinine bağlıdır; gelecekte CI
+  üzerinden belge güncelliği denetimi eklenebilir.
+- Sıradaki adım: M3 gerçek RAG çalışma paketine başlamak.
+
+### 2026-07-26 — GitHub teslim kuralı
+
+- Resmî uzak depo `https://github.com/ozkanaltunboga/book-mentor` olarak
+  belirlendi.
+- Her çalışma sonrasında belgeler ve doğrulamalarla birlikte commit/push
+  yapılması `AGENTS.md` ve `docs/handover.md` içine zorunlu teslim adımı olarak
+  eklendi.
+- İlerleme yüzdesi değişmedi; ürün çalışma kodu değiştirilmedi.
+- GitHub CLI `2.96.0` ile `ozkanaltunboga` hesabının SSH kimlik doğrulaması
+  doğrulandı.
+- Uzak deponun boş olduğu ve hesap yetkisinin `ADMIN` olduğu doğrulandı.
+- Yerel depo `main` dalında başlatıldı ve SSH `origin` bağlantısı kuruldu.
+- Kaynak kontrolüne kullanıcı PDF'leri, SQLite verileri, bağımlılıklar, derleme
+  ve kurucu çıktılarının girmemesi sağlandı.
+- Temiz klonda `test:desktop` çalışabilsin diye fixture ve paket üretimi
+  `pretest:desktop` önkoşuluna bağlandı.
+- Windows/Linux katkılarında tutarlı satır sonları için `.gitattributes`
+  eklendi.
+- Doğrulama: lint, TypeScript, `11/11` birim testi, üretim derlemesi, `2/2` web
+  E2E, `2/2` Electron E2E ve `npm audit` geçti.
+- Sıradaki adım: M3 gerçek RAG çalışma paketine başlamak.
+
+## Güncel kalite durumu
+
+Son tam doğrulamada:
+
+- Lint: geçti
+- TypeScript strict kontrolü: geçti
+- Birim testleri: `11/11`
+- Web E2E: `2/2`
+- Masaüstü E2E: `2/2`
+- Paketlenmiş Windows uygulamasında gerçek PDF analizi: geçti
+- Uygulama kapanıp açıldığında yarım analizi sürdürme: geçti
+- Production build: geçti
+- `npm audit`: 0 bilinen açık
+- Windows kurucusu: `dist/BookMentor Setup 0.1.0.exe`
+
+## Bilinen eksikler ve dürüst sınırlar
+
+- “AI” davranışı şu anda gerçek LLM değil, deterministik yerel sağlayıcıdır.
+- Bölüm ve kavram çıkarımı sezgiseldir; karmaşık içindekiler/tablo/kod
+  yapılarında yeterli değildir.
+- İçerik semantik chunk indeksine veya embedding aramasına sahip değildir.
+- Analiz yeniden başlatılabilir fakat sayfa checkpoint'inden devam etmez;
+  idempotent biçimde yeniden analiz eder.
+- PDF çıkarımı aynı uygulama sürecindedir; ayrı CPU worker yoktur.
+- Uyarlanabilir yerleştirme testi yoktur.
+- Dört aşamalı ipucu/yeniden öğretim döngüsü yoktur.
+- Çoktan seçmeli ve uygulama soruları yoktur.
+- Tekrar merkezi ve farklı gün mastery doğrulaması yoktur.
+- Linux paketi tanımlı fakat Linux CI'da doğrulanmamıştır.
+- Windows kurucusu güvenilir yayıncı sertifikası olmadığı için imzasızdır.
+- Otomatik güncelleme ve yedekleme yoktur.
+- Resmî GitHub deposu `https://github.com/ozkanaltunboga/book-mentor` olarak
+  bağlanmıştır.
+
+## Sıradaki çalışma paketi
+
+`M3 — Analiz zekâsı ve gerçek RAG`
+
+İlk uygulanacak işler:
+
+1. `content_blocks` ve sürümlü `chunks` veri modeli
+2. Paragraf/kod/tablo/uyarı ayrımı
+3. Gerçek model sağlayıcısı adaptörü
+4. Bölüm/konu/kavram/ön koşul/hedef için ayrı Zod sözleşmeleri
+5. Kaynak getirme ve alaka sıralaması
+6. Analiz güveni, retry, timeout ve token/maliyet metrikleri
+7. Prompt injection fixture'ları
+
+Bu paket tamamlanmadan yerleştirme testi veya oyunlaştırma genişletilmemelidir.
+
+## Güncelleme kuralı
+
+Her geliştirme, düzeltme veya yapılandırma işinden sonra:
+
+1. Bu dosyaya yapılan işin sonucu, ilerleme etkisi, doğrulama sonucu, kalan risk
+   ve sıradaki adım işlenmeli.
+2. `docs/roadmap.md` içindeki kilometre taşı ve durumlar gözden geçirilmeli.
+3. Ürün davranışı, mimari, teknoloji, komut veya veri yerleşimi değiştiyse
+   `docs/handover.md` güncellenmeli.
+4. Yeni ya da geri döndürülmesi maliyetli teknik karar varsa `docs/adr/` altına
+   karar kaydı eklenmeli.
+5. Kurulum, çalıştırma veya temel kullanım değiştiyse `README.md`
+   güncellenmeli.
+6. Yüzdeler ve kanıtlar kodun gerçek durumuyla yeniden karşılaştırılmalı.
+7. Test sayıları yalnızca gerçekten çalıştırılan son sonuçlarla yazılmalı;
+   çalıştırılmayan veya başarısız testler açıkça belirtilmeli.
+8. Bilinen riskler silinmemeli; çözüldüyse tamamlananlar bölümüne taşınmalı.
+
+Dokümantasyon güncellemesi işin “tamamlandı” tanımının parçasıdır.
