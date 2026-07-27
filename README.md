@@ -41,7 +41,10 @@ yüklenen PDF'ler işletim sisteminin BookMentor kullanıcı verisi dizininde tu
 
 ```bash
 npm run check
+npm run test:coverage
 npm run test:e2e
+npm run test:desktop
+npm audit
 ```
 
 Ürün şartnamesi [docs/product-spec.md](docs/product-spec.md), mimari sınırlar

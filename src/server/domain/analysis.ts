@@ -19,13 +19,66 @@ export interface AnalyzedChapter {
   };
 }
 
-function titleCandidate(page: string, pageNumber: number): { title: string; explicit: boolean } {
-  const lines = page.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const explicit = lines.find((line) =>
-    /^(bölüm|bolum|chapter|kısım|kisim|part)\s+[\divxlc]+[:.\s-]/i.test(line),
+const CHAPTER_HEADING = /^(bölüm|bolum|chapter|kısım|kisim|part)\s+[\divxlc]+[:.\s-]/i;
+const CHAPTER_PREFIX = /^(bölüm|bolum|chapter|kısım|kisim|part)\s+[\divxlc]+[:.\s-]*/i;
+const NARRATIVE_CHAPTER_REFERENCE = /\bthis\s+(chapter|part)\b|\bbu\s+(bölüm|kısım)\b/i;
+const MAX_CHAPTER_MINUTES = 480;
+
+interface TitleCandidate {
+  title: string;
+  canonicalTitle: string;
+  explicit: boolean;
+  tableOfContents: boolean;
+}
+
+function linesOf(page: string): string[] {
+  return page.split(/\r?\n/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
+function isTableOfContents(lines: string[]): boolean {
+  if (lines.some((line) => /^(içindekiler|contents|table of contents)$/i.test(line))) {
+    return true;
+  }
+  const chapterEntries = lines.filter((line) => CHAPTER_HEADING.test(line)).length;
+  if (chapterEntries >= 3) return true;
+  const entries = lines.filter((line) =>
+    /^(?:chapter|part|bölüm|bolum|kısım|kisim)\b.{3,}\s(?:\.{2,}\s*)?\d{1,4}$/i.test(line),
+  ).length;
+  return entries >= 6 && entries / lines.length >= 0.35;
+}
+
+function normalizeTitle(line: string, explicit: boolean): string {
+  const normalized = line.replace(/\s+/g, " ").trim();
+  if (!explicit) return normalized.replace(/\s+\d{2,4}$/, "").trim() || normalized;
+  return normalized.replace(/\s+\d{2,4}$/, "").trim();
+}
+
+function canonicalTitle(title: string): string {
+  return title
+    .toLocaleLowerCase("tr")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+function titleCandidate(page: string, pageNumber: number): TitleCandidate {
+  const lines = linesOf(page);
+  const tableOfContents = isTableOfContents(lines);
+  const explicitLine = tableOfContents
+    ? undefined
+    : lines.slice(0, 6).find((line) =>
+      CHAPTER_HEADING.test(line) && !NARRATIVE_CHAPTER_REFERENCE.test(line),
+    );
+  const short = lines.find((line) =>
+    line.length >= 4
+    && line.length <= 80
+    && !/^[\divxlc]+$/i.test(line)
+    && !/[.!?]$/.test(line),
   );
-  const short = lines.find((line) => line.length >= 4 && line.length <= 80 && !/[.!?]$/.test(line));
-  return { title: explicit ?? short ?? `Bölüm ${pageNumber}`, explicit: Boolean(explicit) };
+  const explicit = Boolean(explicitLine);
+  const title = normalizeTitle(explicitLine ?? short ?? `Bölüm ${pageNumber}`, explicit);
+  return { title, canonicalTitle: canonicalTitle(title), explicit, tableOfContents };
 }
 
 function topConcepts(text: string): string[] {
@@ -43,12 +96,19 @@ function topConcepts(text: string): string[] {
 export function analyzePages(pages: string[]): AnalyzedChapter[] {
   if (!pages.length) return [];
   const candidates = pages.map((page, index) => titleCandidate(page, index + 1));
-  const explicitStarts = candidates
-    .map((candidate, index) => candidate.explicit ? index : -1)
+  const explicitStarts: number[] = [];
+  let previousTitle = "";
+  candidates.forEach((candidate, index) => {
+    if (!candidate.explicit || candidate.canonicalTitle === previousTitle) return;
+    explicitStarts.push(index);
+    previousTitle = candidate.canonicalTitle;
+  });
+  const contentPages = candidates
+    .map((candidate, index) => candidate.tableOfContents ? -1 : index)
     .filter((index) => index >= 0);
   const starts = explicitStarts.length
-    ? [...new Set([0, ...explicitStarts])]
-    : Array.from({ length: Math.ceil(pages.length / 12) }, (_, index) => index * 12);
+    ? explicitStarts
+    : contentPages.filter((_, index) => index % 12 === 0);
 
   return starts.map((startIndex, groupIndex) => {
     const endIndex = (starts[groupIndex + 1] ?? pages.length) - 1;
@@ -63,9 +123,12 @@ export function analyzePages(pages: string[]): AnalyzedChapter[] {
       endPage: endIndex + 1,
       confidence: candidate.explicit ? 0.92 : 0.68,
       topic: {
-        title: title.replace(/^(bölüm|bolum|chapter|kısım|kisim|part)\s+[\divxlc]+[:.\s-]*/i, "").trim() || title,
+        title: title.replace(CHAPTER_PREFIX, "").trim() || title,
         concepts: concepts.length ? concepts : ["temel kavram"],
-        estimatedMinutes: Math.max(5, Math.ceil(groupedText.split(/\s+/).length / 180) * 5),
+        estimatedMinutes: Math.min(
+          MAX_CHAPTER_MINUTES,
+          Math.max(5, Math.ceil(groupedText.split(/\s+/).length / 180) * 5),
+        ),
         difficulty: Math.min(5, Math.max(1, Math.ceil(new Set(groupedText.match(/\b\w{9,}\b/gu) ?? []).size / 12))),
         quote: groupedText.replace(/\s+/g, " ").slice(0, 700),
       },

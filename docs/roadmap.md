@@ -53,6 +53,10 @@ durumunu ve uygulanma sırasını göstermektir.
 - ✅ PDF ve türetilmiş verilerle güvenli kitap silme
 - ✅ Mevcut veriyi yeni analiz durumuna taşıyan migration
 - ✅ Başlıklar arasındaki sayfaları aynı bölümde gruplama
+- ✅ İçindekiler, sayfa numarasız bölüm katalogları ve anlatı biçimindeki bölüm
+  referanslarını dışlama; baskı sayfa numarasını temizleme ve tekrarlanan bölüm
+  üstbilgilerini tekilleştirme
+- ✅ Bölüm süre tahminini 480 dakikalık aykırı değer sınırıyla koruma
 - 🟡 Yeniden başlatma idempotenttir fakat sayfa seviyesinden değil analiz
   sürümünün başlangıcından devam eder
 - 🟡 Ağır PDF çıkarımı aynı uygulama sürecindedir; ayrı worker sürecine taşınmalı
@@ -63,7 +67,8 @@ durumunu ve uygulanma sırasını göstermektir.
 - ⬜ Analiz, öğretim, soru ve değerlendirme için ayrı sağlayıcı görevleri
 - ⬜ Paragraf/tablo/kod/uyarı türlerine göre kaynak bloklama
 - ⬜ Aranabilir chunk indeksi ve alaka sıralaması
-- ⬜ Gerçek bölüm/alt başlık hiyerarşisi
+- 🟡 Sezgisel fallback içindekiler/üstbilgi/sayfa numarası gürültüsüne karşı
+  sağlamlaştırıldı; gerçek bölüm/alt başlık hiyerarşisi henüz yok
 - ⬜ Bir bölüm içinde birden fazla konu ve mikro konu
 - ⬜ Kavram, ilişki, ön koşul ve öğrenme hedefi çıkarımı
 - ⬜ Kritik bilgi, istisna ve çelişki adayı çıkarımı
@@ -140,11 +145,12 @@ M3 kabul hedefi:
 
 Bir sonraki çalışma M3'tür. Önerilen alt sıra:
 
-1. Kaynak bloklama ve sürümlü chunk tablosu
-2. Sağlayıcı arayüzü ile yapılandırılmış gerçek model adaptörü
-3. Bölüm/konu/kavram/ön koşul/hedef görevleri
-4. RAG getirme ve kaynak güvenliği
-5. Analiz güveni ve gözlemlenebilirlik
-6. Ayrı analiz worker süreci
+1. ✅ Gerçek PDF sezgisel yapı sağlamlaştırması
+2. Kaynak bloklama ve sürümlü chunk tablosu
+3. Sağlayıcı arayüzü ile yapılandırılmış gerçek model adaptörü
+4. Bölüm/konu/kavram/ön koşul/hedef görevleri ve düşük güven incelemesi
+5. RAG getirme ve kaynak güvenliği
+6. Analiz güveni ve gözlemlenebilirlik
+7. Ayrı analiz worker süreci
 
 M3 bitmeden yerleştirme testi veya gelişmiş oyunlaştırmaya geçilmemelidir.
