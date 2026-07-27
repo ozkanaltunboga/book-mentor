@@ -31,4 +31,51 @@ describe("kitap yapı analizi", () => {
     expect(result[0]).toMatchObject({ startPage: 1, endPage: 2 });
     expect(result[1]).toMatchObject({ startPage: 3, endPage: 3 });
   });
+  it("içindekiler girdilerini bölüm saymaz ve gerçek bölüm başlıklarını temizler", () => {
+    const result = analyzePages([
+      [
+        "Contents",
+        "Chapter 12. Starting a System 656",
+        "Chapter 13. Maintaining the System 659",
+        "Chapter 14. Mastering the Kernel 663",
+        "Chapter 15. Managing the Filesystem 665",
+        "Chapter 16. Administering Advanced Storage Devices 667",
+        "Chapter 17. Navigating Network Services 671",
+      ].join("\n"),
+      "Preface\nThis guide explains the LPIC-2 certification path.",
+      "Chapter 12. Starting a System\nBoot targets and system services are introduced.",
+      "Starting a System 657\nThe chapter continues with service management.",
+      "Chapter 13. Maintaining the System\nMaintenance tasks and recovery are explained.",
+    ]);
+
+    expect(result.map((chapter) => chapter.title)).toEqual([
+      "Chapter 12. Starting a System",
+      "Chapter 13. Maintaining the System",
+    ]);
+    expect(result[0]).toMatchObject({ startPage: 3, endPage: 4 });
+    expect(result[0].topic.title).toBe("Starting a System");
+  });
+
+  it("tekrarlanan bölüm üstbilgilerini tek bölümde birleştirir", () => {
+    const result = analyzePages([
+      "Chapter 12. Starting a System\nBoot process overview.",
+      "Chapter 12. Starting a System 657\nService managers and targets.",
+      "Chapter 12. Starting a System 658\nSystem recovery concepts.",
+      "Chapter 13. Maintaining the System\nMaintenance tasks.",
+    ]);
+
+    expect(result).toHaveLength(2);
+    expect(result[0]).toMatchObject({
+      title: "Chapter 12. Starting a System",
+      startPage: 1,
+      endPage: 3,
+    });
+  });
+
+  it("çok uzun bölüm sürelerini kullanıcıya makul bir üst sınırla sunar", () => {
+    const longPage = `Chapter 1: Large Systems\n${"architecture ".repeat(30_000)}`;
+    const [result] = analyzePages([longPage]);
+
+    expect(result.topic.estimatedMinutes).toBe(480);
+  });
 });
