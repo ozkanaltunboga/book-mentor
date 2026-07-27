@@ -105,6 +105,8 @@ sağlayıcıya gönderilecek ve bu davranış kullanıcıya açıkça anlatılac
 - açık `BÖLÜM/BOLUM/CHAPTER/KISIM/PART` başlıklarını sayfanın üst kısmında bulur,
 - içindekiler sayfalarını ve tekrarlanan bölüm üstbilgilerini bölüm başlangıcı
   olarak kullanmaz,
+- Introduction/önsöz içindeki `This chapter/part` ve `Bu bölüm/kısım`
+  açıklamalarını gerçek bölüm başlığı saymaz,
 - başlık sonundaki baskı sayfa numarasını temizler,
 - başlıklar arasındaki fiziksel sayfaları gruplar,
 - başlık yoksa 12 sayfalık kontrollü gruplar kullanır,
