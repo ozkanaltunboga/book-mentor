@@ -72,6 +72,24 @@ describe("kitap yapı analizi", () => {
     });
   });
 
+  it("giriş metnindeki bölüm açıklamasını gerçek bölüm başlangıcı saymaz", () => {
+    const result = analyzePages([
+      [
+        "xxvi Introduction",
+        "Chapter 5: Administering Advanced Storage Devices This chapter takes a look at two of",
+        "the more advanced storage methods used in Linux environments.",
+      ].join("\n"),
+      "Introduction\nThe guide continues with an overview of the certification.",
+      "Chapter 5: Administering Advanced Storage Devices\nRAID and logical volumes are introduced.",
+      "Chapter 6: Navigating Network Services\nNetwork interfaces and routing are explained.",
+    ]);
+
+    expect(result.map((chapter) => chapter.title)).toEqual([
+      "Chapter 5: Administering Advanced Storage Devices",
+      "Chapter 6: Navigating Network Services",
+    ]);
+    expect(result[0]).toMatchObject({ startPage: 3, endPage: 3 });
+  });
   it("çok uzun bölüm sürelerini kullanıcıya makul bir üst sınırla sunar", () => {
     const longPage = `Chapter 1: Large Systems\n${"architecture ".repeat(30_000)}`;
     const [result] = analyzePages([longPage]);
