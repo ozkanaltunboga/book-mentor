@@ -9,6 +9,7 @@ export interface MasteryState {
 
 export interface MasteryEvidence {
   questionId: string;
+  assistanceLevel?: number;
   evaluation: Evaluation;
 }
 
@@ -27,20 +28,30 @@ const impacts: Record<Evaluation["classification"], EvidenceImpact | null> = {
   uncertain: null,
 };
 
+function impactOf(evidence: MasteryEvidence): EvidenceImpact | null {
+  const impact = impacts[evidence.evaluation.classification];
+  if (!impact || !impact.independentCorrect || (evidence.assistanceLevel ?? 0) === 0) return impact;
+  return {
+    knowledge: Math.round(impact.knowledge / 2),
+    recall: Math.round(impact.recall / 3),
+    independentCorrect: false,
+  };
+}
+
 export function calculateMasteryFromEvidence(evidence: MasteryEvidence[]): MasteryState {
-  const bestByQuestion = new Map<string, Evaluation>();
+  const bestByQuestion = new Map<string, MasteryEvidence>();
   const questionsWithCriticalError = new Set<string>();
 
   for (const item of evidence) {
     if (item.evaluation.classification === "critical_error") {
       questionsWithCriticalError.add(item.questionId);
     }
-    const candidateImpact = impacts[item.evaluation.classification];
+    const candidateImpact = impactOf(item);
     if (!candidateImpact) continue;
     const current = bestByQuestion.get(item.questionId);
-    const currentImpact = current ? impacts[current.classification] : null;
+    const currentImpact = current ? impactOf(current) : null;
     if (!currentImpact || candidateImpact.knowledge > currentImpact.knowledge) {
-      bestByQuestion.set(item.questionId, item.evaluation);
+      bestByQuestion.set(item.questionId, item);
     }
   }
 
@@ -48,7 +59,7 @@ export function calculateMasteryFromEvidence(evidence: MasteryEvidence[]): Maste
   let recallConfidence = 0;
   let independentCorrectCount = 0;
   for (const best of bestByQuestion.values()) {
-    const impact = impacts[best.classification];
+    const impact = impactOf(best);
     if (!impact) continue;
     knowledgeMastery += impact.knowledge;
     recallConfidence += impact.recall;

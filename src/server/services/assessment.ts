@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db } from "@/server/db";
 import {
@@ -7,7 +7,11 @@ import {
   reviewSchedules,
   topicMastery,
 } from "@/server/db/schema";
-import { evaluationSchema, rubricSchema } from "@/server/domain/contracts";
+import {
+  evaluationSchema,
+  parseReteachingOutput,
+  rubricSchema,
+} from "@/server/domain/contracts";
 import { DomainError } from "@/server/domain/errors";
 import { learningProvider } from "@/server/domain/local-provider";
 import { calculateMasteryFromEvidence, scheduleReview } from "@/server/domain/mastery";
@@ -17,9 +21,29 @@ export async function evaluateAttempt(questionId: string, answer: string) {
   if (!question) throw new DomainError("QUESTION_NOT_FOUND", "Soru bulunamadı.", 404);
   const rubric = rubricSchema.parse(JSON.parse(question.rubricJson));
   const sourceIds = JSON.parse(question.sourceIdsJson) as string[];
+  const previousAttempt = db.select({ evaluationJson: attempts.evaluationJson })
+    .from(attempts)
+    .where(eq(attempts.questionId, questionId))
+    .orderBy(desc(attempts.createdAt))
+    .limit(1)
+    .get();
+  const previousEvaluation = previousAttempt
+    ? evaluationSchema.parse(JSON.parse(previousAttempt.evaluationJson))
+    : null;
+  const assistanceLevel = previousEvaluation
+    && (previousEvaluation.nextAction === "hint" || previousEvaluation.nextAction === "reteach")
+    ? 1
+    : 0;
   const evaluation = evaluationSchema.parse(
     await learningProvider.evaluate({ answer, rubric, sourceIds }),
   );
+  const needsReteaching = evaluation.nextAction === "hint" || evaluation.nextAction === "reteach";
+  const reteaching = needsReteaching
+    ? parseReteachingOutput(
+      await learningProvider.createReteaching({ evaluation, rubric, sourceIds }),
+      sourceIds,
+    )
+    : null;
   const now = new Date();
   const nowIso = now.toISOString();
 
@@ -34,15 +58,18 @@ export async function evaluateAttempt(questionId: string, answer: string) {
       questionId,
       topicId: question.topicId,
       answer,
+      assistanceLevel,
       evaluationJson: JSON.stringify(evaluation),
       createdAt: nowIso,
     }).run();
 
     const evidence = tx.select({
       questionId: attempts.questionId,
+      assistanceLevel: attempts.assistanceLevel,
       evaluationJson: attempts.evaluationJson,
     }).from(attempts).where(eq(attempts.topicId, question.topicId)).all().map((item) => ({
       questionId: item.questionId,
+      assistanceLevel: item.assistanceLevel,
       evaluation: evaluationSchema.parse(JSON.parse(item.evaluationJson)),
     }));
     const next = calculateMasteryFromEvidence(evidence);
@@ -104,7 +131,9 @@ export async function evaluateAttempt(questionId: string, answer: string) {
     }
 
     return {
+      attempt: { assistanceLevel },
       evaluation,
+      reteaching,
       mastery: next,
       review: { ...review, dueAt: review.dueAt.toISOString() },
     };

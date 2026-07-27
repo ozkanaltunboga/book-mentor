@@ -89,7 +89,7 @@ test("ilk eksik cevapta küçük ipucu verir ve destekli doğruyu bağımsız sa
 
   await expect(page.getByText("ÖĞRENME DESTEĞİ · 1/4")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Birlikte tamamlayalım" })).toBeVisible();
-  await expect(page.getByText("Küçük ipucu")).toBeVisible();
+  await expect(page.locator(".hint-box").getByText("Küçük ipucu", { exact: true })).toBeVisible();
 
   await page.getByLabel("Yanıtını tamamla").fill(
     "Cache, tekrar kullanılan veriyi storage içinde tutarak speed ve latency performansını iyileştirir.",

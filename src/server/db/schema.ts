@@ -107,6 +107,7 @@ export const attempts = sqliteTable("attempts", {
   questionId: text("question_id").notNull().references(() => questions.id, { onDelete: "cascade" }),
   topicId: text("topic_id").notNull().references(() => topics.id, { onDelete: "cascade" }),
   answer: text("answer").notNull(),
+  assistanceLevel: integer("assistance_level").notNull().default(0),
   evaluationJson: text("evaluation_json").notNull(),
   createdAt: text("created_at").notNull(),
 });
