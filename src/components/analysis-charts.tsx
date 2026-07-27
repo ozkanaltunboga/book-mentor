@@ -1,17 +1,10 @@
 "use client";
 
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { buildDurationChartData, type DurationChartTopic } from "@/components/analysis-chart-data";
 
-type Topic = { id: string; title: string; estimatedMinutes: number; difficulty: number };
+export function AnalysisCharts({ topics }: { topics: DurationChartTopic[] }) {
 
-export function buildDurationChartData(topics: Topic[]) {
-  return topics.map((topic, index) => ({
-    ...topic,
-    chartLabel: String(index + 1).padStart(2, "0"),
-  }));
-}
-
-export function AnalysisCharts({ topics }: { topics: Topic[] }) {
   const durationData = buildDurationChartData(topics);
   const difficulty = [1, 2, 3, 4, 5].map((level) => ({
     name: `Seviye ${level}`,

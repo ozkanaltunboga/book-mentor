@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDurationChartData } from "@/components/analysis-charts";
+import { buildDurationChartData } from "@/components/analysis-chart-data";
 
 describe("buildDurationChartData", () => {
   it("uzun konu başlıklarını korurken eksen için kısa sıra kodları üretir", () => {
