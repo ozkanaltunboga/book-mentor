@@ -1,6 +1,6 @@
 # BookMentor yol haritası
 
-Son doğrulama: 2026-07-26
+Son doğrulama: 2026-07-27
 
 Bu dosya ürün şartnamesini değiştirmez. Normatif kapsam
 `bookmentor_codex_devir_dokumani.md` dosyasındadır. Buradaki amaç gerçek kod
@@ -102,6 +102,8 @@ M3 kabul hedefi:
 - ✅ Konu bazlı içerik ilerlemesi ve bilgi hâkimiyeti ayrımı
 - ✅ Hatırlama güveni ve basit tekrar tarihi
 - ✅ Bağımsız doğru ve kritik hata sayacı
+- ✅ Aynı sorunun tekrarlarını tek mastery kanıtı sayma; daha iyi cevabın önceki
+  zayıf kanıtın yerini alması ve etkisiz tekrarın review tarihini değiştirmemesi
 - 🟡 İlk tekrar aralıkları var; tam tekrar oturumu yok
 - ⬜ Farklı gün bağımsız doğru koşuluyla `%80` öğrenildi kuralı
 - ⬜ Tekrar merkezi

@@ -1,6 +1,6 @@
 # BookMentor geliştirme ilerlemesi
 
-Son güncelleme: 2026-07-26
+Son güncelleme: 2026-07-27
 
 Uygulama sürümü: `0.1.0`
 Ana şartname: `bookmentor_codex_devir_dokumani.md`
@@ -36,7 +36,7 @@ verilmiş mühendislik tahminidir.
 | Ders ve soru motoru | %35 | Mikro ders, örnek, açık uçlu soru ve rubrik var |
 | Adaptif öğretim | %10 | Çok aşamalı ipucu ve dinamik zorluk henüz yok |
 | Yerleştirme ve kişiselleştirme | %0 | Amaç, süre ve seviye testi henüz yok |
-| Hâkimiyet ve tekrar | %35 | Basit mastery/recall/review kaydı var; tam tekrar merkezi yok |
+| Hâkimiyet ve tekrar | %35 | Basit mastery/recall/review ve soru bazlı kanıt tekilleştirmesi var; tam tekrar merkezi yok |
 | Görselleştirme | %40 | Analiz grafikleri, radar ve ısı haritası temeli var |
 | Güvenlik ve gizlilik | %45 | Yerel izolasyon ve girdi kontrolleri var; kapsamlı hardening yok |
 | Dağıtım ve operasyon | %55 | Windows kurucu var; Linux CI, imza ve auto-update yok |
@@ -102,6 +102,32 @@ verilmiş mühendislik tahminidir.
 
 ## Değişiklik günlüğü
 
+### 2026-07-27 — Soru bazlı mastery kanıt bütünlüğü
+
+- Aynı soruya verilen tekrar cevapların mastery ve `independentCorrectCount`
+  değerlerini yapay biçimde yükseltmesi engellendi.
+- Bir konuya ait denemeler soru kimliğine göre gruplanıyor; her soru yalnızca en
+  güçlü doğrulanmış değerlendirmesiyle mastery'ye katkı veriyor. Sonraki daha
+  iyi cevap önceki zayıf kanıtın yerini alabiliyor.
+- Kritik hata sayısı aynı sorunun tekrarlarıyla şişmiyor; belirsiz cevap önceki
+  yanlış kanıtı sessizce kaldıramıyor.
+- Yeni öğrenme kanıtı üretmeyen tekrar gönderimleri mevcut review tarihini ileri
+  taşımıyor. Tüm denemeler denetim izi olarak `attempts` tablosunda korunuyor.
+- TDD RED kanıtı birim ve web E2E düzeyinde ayrı checkpoint commit'leriyle
+  kaydedildi; eski davranış ikinci aynı cevapta mastery'yi `%20`den `%40`a
+  çıkarıyordu.
+- Doğrulama: lint uyarısız geçti, TypeScript strict kontrolü geçti, `21/21`
+  birim testi geçti, production build geçti, web E2E `2/2`, Electron E2E `2/2`
+  ve `npm audit` 0 açık ile geçti.
+- Değişen mastery modülünde coverage: statements `%96,66`, branches `%95,83`,
+  functions `%100`, lines `%100`.
+- Toplam MVP ilerleme yüzdesi değişmedi; bu çalışma mevcut M6 temelinin veri
+  bütünlüğünü sağlamlaştırdı.
+- Kalan risk: Bir konuda hâlen tek soru üretiliyor. M5 kapsamında soru varyantı,
+  ipucu kullanımı ve bağımsızlık kuralları açık veri modeliyle genişletilmeli.
+- Sıradaki adım: ders ve soru sağlayıcı çıktıları için çalışma zamanı Zod
+  şemaları eklemek.
+
 ### 2026-07-26 — Dokümantasyon tamamlanma kuralı
 
 - Her geliştirme ve düzeltmeden sonra ilgili devir belgelerinin aynı iş
@@ -143,7 +169,7 @@ Son tam doğrulamada:
 
 - Lint: geçti
 - TypeScript strict kontrolü: geçti
-- Birim testleri: `11/11`
+- Birim testleri: `21/21`
 - Web E2E: `2/2`
 - Masaüstü E2E: `2/2`
 - Paketlenmiş Windows uygulamasında gerçek PDF analizi: geçti

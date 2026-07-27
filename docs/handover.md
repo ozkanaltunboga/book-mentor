@@ -1,6 +1,6 @@
 # BookMentor devir ve proje el kitabı
 
-Son güncelleme: 2026-07-26
+Son güncelleme: 2026-07-27
 
 Hedef okuyucu: projeyi devralan geliştirici, teknik lider veya yapay zekâ ajanı
 
@@ -407,6 +407,11 @@ profillerine sahiptir. Tek bir dev prompt'a bağlanmamalıdır.
 Yalnızca değerlendirme çıktısı Zod şemasından geçtikten sonra aynı transaction
 içinde attempt, mastery ve review kaydı yazılır. `uncertain` mastery'yi
 değiştirmez.
+
+Aynı soruya ait bütün denemeler denetim izi olarak korunur fakat mastery'de soru
+başına yalnızca en güçlü doğrulanmış değerlendirme kanıt sayılır. Sonraki daha
+iyi cevap önceki zayıf kanıtın yerini alabilir; aynı sonucu tekrar göndermek
+mastery'yi, bağımsız doğru sayısını veya mevcut review tarihini değiştirmez.
 
 ### Kitap içeriği güvenilir mi?
 
