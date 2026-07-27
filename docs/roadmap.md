@@ -53,8 +53,9 @@ durumunu ve uygulanma sırasını göstermektir.
 - ✅ PDF ve türetilmiş verilerle güvenli kitap silme
 - ✅ Mevcut veriyi yeni analiz durumuna taşıyan migration
 - ✅ Başlıklar arasındaki sayfaları aynı bölümde gruplama
-- ✅ İçindekiler ve anlatı biçimindeki bölüm referanslarını dışlama, baskı sayfa
-  numarasını temizleme ve tekrarlanan bölüm üstbilgilerini tekilleştirme
+- ✅ İçindekiler, sayfa numarasız bölüm katalogları ve anlatı biçimindeki bölüm
+  referanslarını dışlama; baskı sayfa numarasını temizleme ve tekrarlanan bölüm
+  üstbilgilerini tekilleştirme
 - ✅ Bölüm süre tahminini 480 dakikalık aykırı değer sınırıyla koruma
 - 🟡 Yeniden başlatma idempotenttir fakat sayfa seviyesinden değil analiz
   sürümünün başlangıcından devam eder

@@ -107,6 +107,8 @@ sağlayıcıya gönderilecek ve bu davranış kullanıcıya açıkça anlatılac
   olarak kullanmaz,
 - Introduction/önsöz içindeki `This chapter/part` ve `Bu bölüm/kısım`
   açıklamalarını gerçek bölüm başlığı saymaz,
+- aynı fiziksel sayfadaki üç veya daha fazla bölüm başlığını, sayfa numarası
+  olmasa da Part/Exam kataloğu kabul edip kaynak başlangıcından çıkarır,
 - başlık sonundaki baskı sayfa numarasını temizler,
 - başlıklar arasındaki fiziksel sayfaları gruplar,
 - başlık yoksa 12 sayfalık kontrollü gruplar kullanır,

@@ -123,18 +123,26 @@ verilmiş mühendislik tahminidir.
   `s.27` kaynaklı sahte ilk ders ürettiği için kabul testi reddedildi.
 - Anlatı cümlesine dönüşen `This chapter/part` ve `Bu bölüm/kısım` referansları
   yapısal bölüm başlığı olmaktan çıkarıldı; gerçek bölüm açılışı korunuyor.
+- İkinci gerçek LPIC kabulünde yapı `12` temiz bölüme ve `1205` dakikaya
+  geriledi; ancak `s.56` kaynak sayfasının yalnızca sayfa numarasız Chapter 1–6
+  kataloğu olduğu salt okunur veri incelemesiyle doğrulandı. Kaynağın bu
+  katalogdan başlaması nedeniyle ders kabulü reddedildi.
+- Aynı sayfada üç veya daha fazla ayrı bölüm başlığı bulunan sayfa numarasız
+  Part/Exam genel bakış sayfaları artık katalog kabul edilip kaynak kapsamından
+  çıkarılıyor.
 - TDD kanıtı: ilk RED aşamasında 3, manuel kabul sonrası ikinci RED aşamasında
-  1 test hedef kusurlar nedeniyle başarısızdı. GREEN sonucunda analiz testleri
-  `7/7` geçti. `analysis.ts` coverage: statements `%98,27`, branches `%89,36`,
-  functions `%100`, lines `%100`.
-- Tam doğrulama: lint uyarısız, TypeScript strict, `32/32` birim testi,
+  1 ve katalog bulgusu için üçüncü RED aşamasında 1 test hedef kusurlar
+  nedeniyle başarısızdı. GREEN sonucunda analiz testleri `8/8` geçti.
+  `analysis.ts` coverage: statements `%98,38`, branches `%89,79`, functions
+  `%100`, lines `%100`.
+- Tam doğrulama: lint uyarısız, TypeScript strict, `33/33` birim testi,
   production build, web E2E `2/2`, Electron E2E `2/2` ve `npm audit` 0 açık.
 - İlerleme etkisi: M2 sezgisel yapı çıkarımı daha güvenilir hale geldi; gerçek
   bölüm-alt başlık-konu hiyerarşisi ve semantik çıkarım hâlen M3 kapsamındadır.
 - Kalan risk: Daha önce tamamlanmış kitaplar otomatik yeniden analiz edilmez.
   Mevcut yanlış sonuçları görmek için kitap silinip yeniden yüklenmelidir;
   ilerlemeyi koruyan sürümlü yeniden analiz ayrı bir özellik olarak tasarlanacak.
-- Sıradaki adım: Aynı gerçek LPIC PDF ile ikinci manuel kabul testi; ardından
+- Sıradaki adım: Aynı gerçek LPIC PDF ile üçüncü manuel kabul testi; ardından
   bölüm, konu ve mikro konu hiyerarşisi ile düşük güven inceleme akışı.
 
 ### 2026-07-27 — Ders ve soru çıktılarında runtime sözleşme kapısı
