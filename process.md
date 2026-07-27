@@ -125,8 +125,11 @@ verilmiş mühendislik tahminidir.
   ekran görüntüleri görsel kabul kanıtı olarak alındı.
 - Kalan risk: Eski tamamlanmış kitaplar otomatik yeniden analiz edilmez; yeni
   PDF yapı davranışı için mevcut yanlış kitap kaydı silinip yeniden yüklenmeli.
-- Sıradaki adım: entegrasyon dalını pull request incelemesiyle `main`e taşımak
-  ve birleşik masaüstü sürümünde gerçek LPIC PDF kabulünü tekrarlamak.
+- Teslim: `feature/pdf-responsive-integration`, yerel tam kalite kapıları ve
+  kullanıcı onayından sonra GitHub PR `#1` ile `main`e merge edildi. Merge
+  commit'i `cfec6f2` ve `origin/main` ile yerel `main` eşitlendi.
+- Sıradaki adım: birleşik masaüstü sürümünde gerçek LPIC PDF kabulünü
+  tekrarlamak; ardından M3 analiz hiyerarşisi çalışmalarına dönmek.
 
 ### 2026-07-27 — Gerçek PDF bölüm yapısı sağlamlaştırması
 
