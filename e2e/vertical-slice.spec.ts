@@ -12,8 +12,17 @@ test("PDF'den kalıcı hâkimiyet ekranına tam dikey dilim", async ({ page }) =
   await page.getByLabel("Yanıtın").fill(
     "Cache, tekrar kullanılan veriyi storage içinde tutarak speed ve latency performansını iyileştirir.",
   );
-  await page.getByRole("button", { name: /rubrikle değerlendir/i }).click();
+  const evaluationButton = page.getByRole("button", { name: /rubrikle değerlendir/i });
+  await evaluationButton.click();
   await expect(page.getByRole("heading", { name: "Alternatif ama doğru" })).toBeVisible();
+
+  const repeatedAttempt = page.waitForResponse((response) =>
+    response.request().method() === "POST" && response.url().includes("/attempts"),
+  );
+  await evaluationButton.click();
+  await repeatedAttempt;
+  await expect(page.getByText("%20", { exact: true })).toBeVisible();
+
   await page.getByRole("link", { name: /Güncellenen ilerlemeyi gör/i }).click();
   await expect(page.getByText("Öğrenmenin gerçek görünümü")).toBeVisible();
   await expect(page.getByText("%20", { exact: true }).first()).toBeVisible();
