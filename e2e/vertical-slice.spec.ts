@@ -47,8 +47,10 @@ test("PDF'den kalıcı hâkimiyet ekranına tam dikey dilim", async ({ page }) =
   expect(repeatedResult.mastery).toEqual(firstResult.mastery);
   expect(repeatedResult.review.dueAt).toBe(firstResult.review.dueAt);
   await expect(page.getByText("%20", { exact: true })).toBeVisible();
+  await expect(evaluationButton).toBeEnabled();
 
   await page.getByRole("link", { name: /Güncellenen ilerlemeyi gör/i }).click();
+  await expect(page).toHaveURL(/\/progress\//);
   await expect(page.getByText("Öğrenmenin gerçek görünümü")).toBeVisible();
   const progressBox = await page.locator(".progress-page").boundingBox();
   expect.soft(progressBox).not.toBeNull();

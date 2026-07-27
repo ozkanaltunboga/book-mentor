@@ -95,6 +95,10 @@ sağlayıcıya gönderilecek ve bu davranış kullanıcıya açıkça anlatılac
 - Grafiksel analiz panosunu açabilir.
 - İlk kaynaklı mikro derse girebilir.
 - Açık uçlu cevap verebilir.
+- İlk eksik veya yanlış cevapta doğru bulunan kısmı, küçük ipucunu ve yeniden
+  deneme alanını görebilir.
+- İpucuyla düzelttiği cevabın öğrenme kanıtı olduğunu fakat bağımsız doğru
+  sayılmadığını görebilir.
 - Rubrik sonucunu ve güncellenen mastery değerini görebilir.
 - İlerleme radar/ısı haritasını açabilir.
 - Ana ekran, analiz, ders ve ilerleme sayfalarını normal masaüstü genişliğinde
@@ -409,6 +413,8 @@ profillerine sahiptir. Tek bir dev prompt'a bağlanmamalıdır.
 - `question.v1`
 - `answer-rubric.v1`
 - `answer-evaluation.v1`
+- `reteaching.v1` — ilk aşama doğru noktalar, küçük ipucu ve yeniden deneme
+  istemi
 
 `lesson.v1` ve `question.v1` çıktıları yalnızca TypeScript tipiyle değil çalışma
 zamanında Zod ile doğrulanır. Kaynak kimlikleri boş/tekrarlı olamaz; soru ve
@@ -430,6 +436,11 @@ getirilen kaynak kimliklerine referans verebilir. İhlal transaction başlamadan
 Yalnızca değerlendirme çıktısı Zod şemasından geçtikten sonra aynı transaction
 içinde attempt, mastery ve review kaydı yazılır. `uncertain` mastery'yi
 değiştirmez.
+
+Denemenin `assistanceLevel` değeri istemciden alınmaz; aynı sorunun önceki
+doğrulanmış `nextAction` sonucundan sunucuda türetilip kalıcı saklanır.
+İpucuyla doğru azaltılmış öğrenme kanıtı bırakır fakat bağımsız doğru sayısını
+artırmaz.
 
 Aynı soruya ait bütün denemeler denetim izi olarak korunur fakat mastery'de soru
 başına yalnızca en güçlü doğrulanmış değerlendirme kanıt sayılır. Sonraki daha
@@ -638,7 +649,11 @@ Yeni kod şu kuralları bozmamalıdır:
 
 ## Sıradaki mimari çalışma
 
-Öncelik M3'tür:
+Kullanıcının açık önceliğiyle M5 yeniden öğretim dilimleri öne alınmıştır. İlk
+küçük ipucu ve destekli mastery ayrımı tamamlandı; sırada ikinci başarısız
+denemede daha güçlü ipucu ve farklı örnek vardır.
+
+M3 iptal edilmemiş ana mimari çalışmadır:
 
 1. İçerik blokları ve chunk veri modeli
 2. Sağlayıcıdan bağımsız gerçek model adaptörü

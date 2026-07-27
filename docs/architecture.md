@@ -8,7 +8,7 @@ UI / Route Handlers
   ├─ books: doğrulama, PDF çıkarımı, sürümleme
   ├─ analysis: bölüm/konu/kavram ve kaynak indeksleme
   ├─ learning: kaynak getirme, mikro ders ve soru
-  ├─ assessment: rubrik + yapılandırılmış değerlendirme
+  ├─ assessment: rubrik + yapılandırılmış değerlendirme + yeniden öğretim aşaması
   ├─ mastery: hâkimiyet ve tekrar planlama
   └─ progress: salt-okunur görünüm modelleri
          │
@@ -29,5 +29,8 @@ günlüklerine yazılmaz. Kaynak getirme kitap/sürüm/konu sınırındadır.
 Analiz durumları `pending → processing → completed|failed` olarak kalıcıdır.
 Uygulama içindeki tek tüketicili kuyruk, yarım işleri açılışta yeniden başlatır;
 yeniden deneme aynı kitap sürümü üzerinde idempotenttir. HTTP yükleme isteği
-analizi beklemeden `202` döner. PDF çıkarımı hâlen aynı Node sürecinde
+analizi beklemeden `202` döner. Değerlendirme servisi destekli denemeyi istemci
+beyanından değil, aynı sorunun önceki doğrulanmış eyleminden türetir; böylece
+mastery kanıtının bağımsızlığı sunucu sınırında korunur. PDF çıkarımı hâlen aynı
+Node sürecinde
 çalıştığından CPU yoğun işler için ayrı worker süreci sonraki mimari adımdır.

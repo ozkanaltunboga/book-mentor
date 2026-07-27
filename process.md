@@ -34,7 +34,7 @@ verilmiş mühendislik tahminidir.
 | Kitap yapısı ve içerik analizi | %35 | Başlık gruplama ve kavram sıklığı var; gerçek semantik analiz yok |
 | RAG ve model orkestrasyonu | %20 | Kaynak sınırı ve sözleşmeler var; gerçek model/chunk indeksi yok |
 | Ders ve soru motoru | %35 | Mikro ders, soru ve rubrik var; lesson/question çıktıları runtime Zod ve kaynak sınırıyla doğrulanıyor |
-| Adaptif öğretim | %10 | Çok aşamalı ipucu ve dinamik zorluk henüz yok |
+| Adaptif öğretim | %20 | İlk eksik/yanlış cevapta kaynak-sınırlı küçük ipucu ve destekli tekrar var; aşama 2–4 ile dinamik zorluk henüz yok |
 | Yerleştirme ve kişiselleştirme | %0 | Amaç, süre ve seviye testi henüz yok |
 | Hâkimiyet ve tekrar | %35 | Basit mastery/recall/review ve soru bazlı kanıt tekilleştirmesi var; tam tekrar merkezi yok |
 | Görselleştirme | %40 | Analiz grafikleri, radar ve ısı haritası temeli var |
@@ -55,8 +55,10 @@ verilmiş mühendislik tahminidir.
 10. Açık uçlu soruyu kendi sözleriyle cevaplar.
 11. Rubrik tabanlı, Zod doğrulamalı değerlendirme yapılır.
 12. Alternatif geçerli cevap `alternative_correct` olabilir.
-13. Hâkimiyet ve tekrar tarihi güncellenir.
-14. İlerleme ekranı ve kitaplık kalıcı sonucu gösterir.
+13. Eksik veya yanlış cevapta doğru kısım, küçük ipucu ve yeniden deneme alanı gösterilir.
+14. İpucuyla düzeltilen yanıt öğrenme kanıtı olur fakat bağımsız doğru sayılmaz.
+15. Hâkimiyet ve tekrar tarihi güncellenir.
+16. İlerleme ekranı ve kitaplık kalıcı sonucu gösterir.
 
 ## Tamamlanan teknik kilometre taşları
 
@@ -101,6 +103,38 @@ verilmiş mühendislik tahminidir.
 - Eski kitapları yeni duruma taşıyan backfill migration
 
 ## Değişiklik günlüğü
+
+### 2026-07-27 — İlk aşama adaptif yeniden öğretim
+
+- Çalışma, kullanıcının öğretim davranışını öne alma talimatıyla temiz
+  `origin/main` üzerinden `feature/adaptive-reteaching-foundation` dalında
+  başlatıldı. M3 iptal edilmedi; ilk M5 dikey dilimi önceliklendirildi.
+- İlk eksik veya yanlış cevap artık yalnızca puan göstermiyor: doğru bulunan
+  kısım, kaynak/rubrik sınırındaki küçük ipucu ve cevabı tamamlama alanı sunuyor.
+- `reteaching.v1` runtime Zod sözleşmesi; yalnızca aşama `1`, kaynak kimlikleri,
+  doğru noktalar, ipucu, yeniden deneme istemi ve güven puanını doğruluyor.
+- Denemelere migration ile `assistance_level` eklendi. Bu değer istemciden
+  güvenilmiyor; aynı sorunun önceki doğrulanmış sonucundan sunucuda türetiliyor.
+- İpucuyla doğru cevap azaltılmış öğrenme kanıtı olarak `%10` bilgi / `%5`
+  hatırlama katkısı sağlıyor fakat `independentCorrectCount` değerini artırmıyor.
+  Sonraki bağımsız doğru aynı sorudaki destekli kanıtın yerini alabiliyor.
+- Ders ekranına profesyonel `1/4` öğrenme merdiveni eklendi. Bu sürümde yalnızca
+  “Küçük ipucu” aktiftir; farklı örnek, başka anlatım ve yakın tekrar sonraki
+  dilimlerdir.
+- TDD RED kanıtında yeniden öğretim sözleşmesi yoktu ve destekli doğru `%20`
+  bağımsız kanıt sayılıyordu. GREEN sonucunda `42/42` birim testi geçti.
+- Coverage: genel statements `%90,69`, branches `%88,62`, functions `%96,72`,
+  lines `%92,51`; `contracts.ts`, `local-provider.ts`, `mastery.ts` branch
+  değerleri sırasıyla `%93,75`, `%97,72`, `%96,77`.
+- Tam doğrulama: lint, TypeScript strict, production build, `4/4` web E2E,
+  paketlenmiş Windows Electron `1/1`, geliştirme/restart Electron `1/1` ve
+  `npm audit` 0 açıkla geçti. İlk toplu masaüstü koşusunda geliştirme penceresi
+  zaman aşımına uğradı; açık BookMentor/Electron süreci bulunmadı ve aynı test
+  kod değişmeden temiz tekrar koşusunda geçti.
+- Kalan risk: Aşama 2–4, farklı soru varyantı, ön koşul kontrolü ve kritik hata
+  için ayrı öğretim yolu henüz yok. Yerel sağlayıcının dilsel kapsamı sınırlı.
+- Sıradaki adım: Kullanıcının gerçek PDF ile ilk aşama görsel/davranış kabulü;
+  ardından ikinci başarısız denemede daha güçlü ipucu ve farklı örnek.
 
 ### 2026-07-27 — PDF yapı ve responsive arayüz entegrasyonu
 
@@ -332,7 +366,8 @@ Son tam doğrulamada:
   idempotent biçimde yeniden analiz eder.
 - PDF çıkarımı aynı uygulama sürecindedir; ayrı CPU worker yoktur.
 - Uyarlanabilir yerleştirme testi yoktur.
-- Dört aşamalı ipucu/yeniden öğretim döngüsü yoktur.
+- Dört aşamalı ipucu/yeniden öğretim döngüsünün ilk küçük ipucu aşaması
+  vardır; aşama 2–4 yoktur.
 - Çoktan seçmeli ve uygulama soruları yoktur.
 - Tekrar merkezi ve farklı gün mastery doğrulaması yoktur.
 - Linux paketi tanımlı fakat Linux CI'da doğrulanmamıştır.
@@ -343,19 +378,17 @@ Son tam doğrulamada:
 
 ## Sıradaki çalışma paketi
 
-`M3 — Analiz zekâsı ve gerçek RAG`
+Kullanıcının açık ürün önceliğiyle mevcut çalışma paketi
+`M5 — Adaptif ders ve yeniden öğretim` olarak öne alınmıştır:
 
-İlk uygulanacak işler:
+1. ✅ İlk eksik/yanlış cevapta küçük ipucu ve destekli kanıt ayrımı
+2. İkinci başarısız denemede daha güçlü ipucu ve farklı örnek
+3. Üçüncü başarısız denemede anlatım biçimini değiştirme
+4. Dördüncü başarısız denemede gerekçeli cevap ve yeni benzer soru
+5. Sürekli yanlışta ön koşul kontrolü ve kritik hata yolu
 
-1. `content_blocks` ve sürümlü `chunks` veri modeli
-2. Paragraf/kod/tablo/uyarı ayrımı
-3. Gerçek model sağlayıcısı adaptörü
-4. Bölüm/konu/kavram/ön koşul/hedef için ayrı Zod sözleşmeleri
-5. Kaynak getirme ve alaka sıralaması
-6. Analiz güveni, retry, timeout ve token/maliyet metrikleri
-7. Prompt injection fixture'ları
-
-Bu paket tamamlanmadan yerleştirme testi veya oyunlaştırma genişletilmemelidir.
+M3 gerçek RAG paketi iptal edilmemiştir; gerçek model, semantik kaynak getirme
+ve analiz hiyerarşisi için hâlâ zorunlu ana mimari kilometre taşıdır.
 
 ## Güncelleme kuralı
 
