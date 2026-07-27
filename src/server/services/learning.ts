@@ -8,7 +8,7 @@ import {
   sourceReferences,
   topics,
 } from "@/server/db/schema";
-import { type Source } from "@/server/domain/contracts";
+import { parseLessonOutput, parseQuestionOutput, type Source } from "@/server/domain/contracts";
 import { DomainError } from "@/server/domain/errors";
 import { learningProvider } from "@/server/domain/local-provider";
 
@@ -26,8 +26,15 @@ export async function getOrCreateLesson(topicId: string) {
   const sources = await loadSources(topicId);
   if (!sources.length) throw new DomainError("SOURCE_NOT_FOUND", "Bu konu için doğrulanabilir kaynak bulunamadı.", 422);
   const labels = conceptRows.map((item) => item.label);
-  const lessonOutput = await learningProvider.createLesson({ topicTitle: topic.title, concepts: labels, sources });
-  const questionOutput = await learningProvider.createQuestion({ topicTitle: topic.title, concepts: labels, sources });
+  const allowedSourceIds = sources.map((source) => source.id);
+  const lessonOutput = parseLessonOutput(
+    await learningProvider.createLesson({ topicTitle: topic.title, concepts: labels, sources }),
+    allowedSourceIds,
+  );
+  const questionOutput = parseQuestionOutput(
+    await learningProvider.createQuestion({ topicTitle: topic.title, concepts: labels, sources }),
+    allowedSourceIds,
+  );
   const lessonId = randomUUID();
   const questionId = randomUUID();
   const now = new Date().toISOString();

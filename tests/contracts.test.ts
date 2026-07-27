@@ -84,4 +84,24 @@ describe("yapılandırılmış model çıktısı", () => {
       code: "INVALID_PROVIDER_OUTPUT",
     }));
   });
+
+  it("izinli kaynaklı ders ve soru çıktılarını güvenli ayrıştırır", () => {
+    expect(parseLessonOutput(lessonOutput, ["source-1"])).toEqual(lessonOutput);
+    expect(parseQuestionOutput(questionOutput, ["source-1"])).toEqual(questionOutput);
+  });
+
+  it("şema dışı provider çıktılarını domain hatasına dönüştürür", () => {
+    expect(() => parseLessonOutput({
+      ...lessonOutput,
+      confidence: 2,
+    }, ["source-1"])).toThrowError(expect.objectContaining({
+      code: "INVALID_PROVIDER_OUTPUT",
+    }));
+    expect(() => parseQuestionOutput({
+      ...questionOutput,
+      version: "question.v2",
+    }, ["source-1"])).toThrowError(expect.objectContaining({
+      code: "INVALID_PROVIDER_OUTPUT",
+    }));
+  });
 });
