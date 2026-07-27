@@ -2,13 +2,32 @@ import { expect, test } from "@playwright/test";
 import path from "node:path";
 
 test("PDF'den kalıcı hâkimiyet ekranına tam dikey dilim", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/");
   await page.locator('input[type="file"]').setInputFiles(path.resolve("fixtures/bookmentor-ornek.pdf"));
   await page.getByRole("button", { name: "Kitabı analiz et" }).click();
   await expect(page.getByText("ANALİZ TAMAMLANDI", { exact: false })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("img", { name: /çubuk grafiği/i })).toBeVisible();
+
+  const dashboardBox = await page.locator(".dashboard").boundingBox();
+  const headerBox = await page.locator(".site-header").boundingBox();
+  expect.soft(dashboardBox).not.toBeNull();
+  expect.soft(headerBox).not.toBeNull();
+  expect.soft(dashboardBox!.width).toBeGreaterThanOrEqual(1680);
+  expect.soft(dashboardBox!.x).toBeLessThanOrEqual(120);
+  expect.soft(Math.abs(dashboardBox!.x - headerBox!.x)).toBeLessThanOrEqual(1);
+
+  const durationTickLabels = await page
+    .locator('[aria-label="Konuların tahmini çalışma süreleri çubuk grafiği"] .duration-chart-label')
+    .allTextContents();
+  expect.soft(durationTickLabels.length).toBeGreaterThan(0);
+  expect.soft(durationTickLabels.every((label) => /^\d{2}$/.test(label))).toBe(true);
+
   await page.getByRole("link", { name: /İlk konuya başla/i }).click();
   await expect(page.getByText("KULLANILAN KAYNAKLAR")).toBeVisible();
+  const lessonBox = await page.locator(".lesson-layout").boundingBox();
+  expect.soft(lessonBox).not.toBeNull();
+  expect.soft(lessonBox!.width).toBeGreaterThanOrEqual(1680);
   await page.getByLabel("Yanıtın").fill(
     "Cache, tekrar kullanılan veriyi storage içinde tutarak speed ve latency performansını iyileştirir.",
   );
@@ -31,6 +50,9 @@ test("PDF'den kalıcı hâkimiyet ekranına tam dikey dilim", async ({ page }) =
 
   await page.getByRole("link", { name: /Güncellenen ilerlemeyi gör/i }).click();
   await expect(page.getByText("Öğrenmenin gerçek görünümü")).toBeVisible();
+  const progressBox = await page.locator(".progress-page").boundingBox();
+  expect.soft(progressBox).not.toBeNull();
+  expect.soft(progressBox!.width).toBeGreaterThanOrEqual(1680);
   await expect(page.getByText("%20", { exact: true }).first()).toBeVisible();
   await page.reload();
   await expect(page.getByText("%20", { exact: true }).first()).toBeVisible();
