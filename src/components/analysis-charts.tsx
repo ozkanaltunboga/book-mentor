@@ -4,7 +4,15 @@ import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
 
 type Topic = { id: string; title: string; estimatedMinutes: number; difficulty: number };
 
+export function buildDurationChartData(topics: Topic[]) {
+  return topics.map((topic, index) => ({
+    ...topic,
+    chartLabel: String(index + 1).padStart(2, "0"),
+  }));
+}
+
 export function AnalysisCharts({ topics }: { topics: Topic[] }) {
+  const durationData = buildDurationChartData(topics);
   const difficulty = [1, 2, 3, 4, 5].map((level) => ({
     name: `Seviye ${level}`,
     value: topics.filter((topic) => topic.difficulty === level).length,
@@ -20,15 +28,30 @@ export function AnalysisCharts({ topics }: { topics: Topic[] }) {
         </div>
         <div className="chart-frame" role="img" aria-label="Konuların tahmini çalışma süreleri çubuk grafiği">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={topics} margin={{ left: -24, right: 8 }}>
+            <BarChart data={durationData} margin={{ left: -24, right: 8 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e4e2dc" />
-              <XAxis dataKey="title" tick={{ fontSize: 11 }} interval={0} tickFormatter={(value) => String(value).slice(0, 14)} />
+              <XAxis
+                dataKey="chartLabel"
+                interval="preserveStartEnd"
+                minTickGap={18}
+                tick={{ className: "duration-chart-label", fontSize: 11 }}
+              />
               <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip cursor={{ fill: "#f2f0e9" }} />
+              <Tooltip
+                cursor={{ fill: "#f2f0e9" }}
+                formatter={(value) => [`${value} dk`, "Tahmini süre"]}
+                labelFormatter={(label) => {
+                  const topic = durationData.find((item) => item.chartLabel === String(label));
+                  return topic ? `${topic.chartLabel} · ${topic.title}` : String(label);
+                }}
+              />
               <Bar dataKey="estimatedMinutes" fill="#263f37" radius={[5, 5, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
+        <p className="chart-note">
+          Bölümler kaynak sırasıyla numaralandırıldı. Tam başlık ve süre için çubuğun üzerine gel.
+        </p>
       </article>
       <article className="chart-card compact">
         <div className="card-heading">
