@@ -60,6 +60,39 @@ describe("hâkimiyet ve tekrar", () => {
     });
   });
 
+  it("ipucuyla düzeltilen cevabı öğrenme kanıtı sayar fakat bağımsız doğru saymaz", () => {
+    expect(calculateMasteryFromEvidence([
+      {
+        questionId: "question-1",
+        assistanceLevel: 1,
+        evaluation,
+      },
+    ])).toMatchObject({
+      knowledgeMastery: 10,
+      recallConfidence: 5,
+      independentCorrectCount: 0,
+    });
+  });
+
+  it("sonraki bağımsız doğru cevabın destekli kanıtın yerini almasına izin verir", () => {
+    expect(calculateMasteryFromEvidence([
+      {
+        questionId: "question-1",
+        assistanceLevel: 1,
+        evaluation,
+      },
+      {
+        questionId: "question-1",
+        assistanceLevel: 0,
+        evaluation,
+      },
+    ])).toMatchObject({
+      knowledgeMastery: 20,
+      recallConfidence: 15,
+      independentCorrectCount: 1,
+    });
+  });
+
   it("farklı sorulardan gelen bağımsız doğru kanıtları biriktirir", () => {
     expect(calculateMasteryFromEvidence([
       { questionId: "question-1", evaluation },

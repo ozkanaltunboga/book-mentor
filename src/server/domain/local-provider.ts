@@ -62,6 +62,25 @@ export class LocalLearningProvider implements LearningProvider {
     };
   }
 
+  async createReteaching(input: Parameters<LearningProvider["createReteaching"]>[0]) {
+    const missingConcept = input.evaluation.missingPoints[0] ?? input.rubric.expectedConcepts[0];
+    const acknowledgedPoints = input.evaluation.correctPoints;
+    const hasCriticalError = input.evaluation.criticalErrors.length > 0;
+    return {
+      version: "reteaching.v1" as const,
+      stage: 1 as const,
+      acknowledgedPoints,
+      hint: hasCriticalError
+        ? `Yanıtındaki çelişkiyi giderirken ${missingConcept} kavramının kaynaktaki rolünü yeniden düşün.`
+        : `Yanıtını ${missingConcept} kavramının rolünü düşünerek genişlet.`,
+      retryPrompt: acknowledgedPoints.length
+        ? "Doğru bulduğumuz kısmı koru ve ipucunu kullanarak yanıtını tamamla."
+        : "İpucunu kullanarak kavramlar arasındaki ilişkiyi yeniden kur.",
+      sourceIds: input.sourceIds,
+      confidence: 0.78,
+    };
+  }
+
   async evaluate(input: Parameters<LearningProvider["evaluate"]>[0]): Promise<Evaluation> {
     const rubric = rubricSchema.parse(input.rubric);
     const answer = input.answer.trim();

@@ -61,7 +61,7 @@ durumunu ve uygulanma sırasını göstermektir.
   sürümünün başlangıcından devam eder
 - 🟡 Ağır PDF çıkarımı aynı uygulama sürecindedir; ayrı worker sürecine taşınmalı
 
-## M3 — Analiz zekâsı ve gerçek RAG — sıradaki kilometre taşı
+## M3 — Analiz zekâsı ve gerçek RAG
 
 - ⬜ Sağlayıcıdan bağımsız gerçek yapılandırılmış model adaptörü
 - ⬜ Analiz, öğretim, soru ve değerlendirme için ayrı sağlayıcı görevleri
@@ -96,8 +96,11 @@ M3 kabul hedefi:
 ## M5 — Adaptif ders ve yeniden öğretim
 
 - 🟡 Kaynaklı mikro ders, örnek ve açık uçlu soru var
+- ✅ Destekli deneme sunucuda türetilip kalıcı saklanıyor; ipucuyla doğru
+  bağımsız kanıt sayılmıyor
 - ⬜ Çoktan seçmeli, doğru/yanlış, senaryo, hata bulma ve uygulama soruları
-- ⬜ Dört aşamalı ipucu/yeniden öğretim davranışı
+- 🟡 Dört aşamalı ipucu/yeniden öğretimin ilk küçük ipucu aşaması ve destekli
+  yeniden deneme var; aşama 2–4 yok
 - ⬜ Anlatım biçimi seçimi
 - ⬜ Dinamik zorluk artırma/düşürme
 - ⬜ Sürekli yanlışta ön koşul kontrolü
@@ -147,7 +150,16 @@ M3 kabul hedefi:
 
 ## Uygulama sırası
 
-Bir sonraki çalışma M3'tür. Önerilen alt sıra:
+Kullanıcının açık talimatıyla M5 adaptif öğretim M3 öncesinde küçük, testli
+vertical slice'lar halinde öne alınmıştır. Güncel M5 alt sırası:
+
+1. ✅ İlk eksik/yanlış cevapta küçük ipucu ve destekli kanıt ayrımı
+2. İkinci başarısız denemede daha güçlü ipucu ve farklı örnek
+3. Üçüncü başarısız denemede anlatım biçimini değiştirme
+4. Dördüncü başarısız denemede gerekçeli cevap ve yeni benzer soru
+5. Sürekli yanlışta ön koşul kontrolü ve kritik hata yolu
+
+M3 iptal edilmemiştir. M5 dilimleri sonrasında önerilen M3 alt sırası:
 
 1. ✅ Gerçek PDF sezgisel yapı sağlamlaştırması
 2. Kaynak bloklama ve sürümlü chunk tablosu
@@ -157,4 +169,6 @@ Bir sonraki çalışma M3'tür. Önerilen alt sıra:
 6. Analiz güveni ve gözlemlenebilirlik
 7. Ayrı analiz worker süreci
 
-M3 bitmeden yerleştirme testi veya gelişmiş oyunlaştırmaya geçilmemelidir.
+M3 bitmeden yerleştirme testi veya gelişmiş oyunlaştırmaya geçilmemelidir;
+adaptif öğretim ise kullanıcının açık önceliğiyle ayrı dikey dilimler halinde
+ilerler.

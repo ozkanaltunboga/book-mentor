@@ -4,7 +4,9 @@ import {
   lessonOutputSchema,
   parseLessonOutput,
   parseQuestionOutput,
+  parseReteachingOutput,
   questionOutputSchema,
+  reteachingOutputSchema,
   rubricSchema,
 } from "@/server/domain/contracts";
 
@@ -35,6 +37,16 @@ const questionOutput = {
   rubric,
   sourceIds: ["source-1"],
   confidence: 0.8,
+};
+
+const reteachingOutput = {
+  version: "reteaching.v1",
+  stage: 1,
+  acknowledgedPoints: ["önbellek"],
+  hint: "Yanıtını hız kavramının rolünü düşünerek genişlet.",
+  retryPrompt: "Yanıtını ipucunu kullanarak tamamla.",
+  sourceIds: ["source-1"],
+  confidence: 0.78,
 };
 
 describe("yapılandırılmış model çıktısı", () => {
@@ -100,6 +112,18 @@ describe("yapılandırılmış model çıktısı", () => {
     expect(() => parseQuestionOutput({
       ...questionOutput,
       version: "question.v2",
+    }, ["source-1"])).toThrowError(expect.objectContaining({
+      code: "INVALID_PROVIDER_OUTPUT",
+    }));
+  });
+
+  it("ilk yeniden öğretim desteğini kaynak ve aşama sınırıyla doğrular", () => {
+    expect(reteachingOutputSchema.parse(reteachingOutput)).toEqual(reteachingOutput);
+    expect(parseReteachingOutput(reteachingOutput, ["source-1"])).toEqual(reteachingOutput);
+    expect(() => parseReteachingOutput({
+      ...reteachingOutput,
+      stage: 2,
+      sourceIds: ["invented-source"],
     }, ["source-1"])).toThrowError(expect.objectContaining({
       code: "INVALID_PROVIDER_OUTPUT",
     }));

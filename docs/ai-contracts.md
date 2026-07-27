@@ -11,6 +11,7 @@ zamanında Zod ile doğrulandıktan sonra servis ve veri katmanına geçebilir.
 | `question.v1` | konu + kavramlar + getirilen kaynaklar | soru, `answer-rubric.v1`, kaynak kimlikleri, güven |
 | `answer-rubric.v1` | soru üretim bağlamı | beklenen kavramlar, koşullar, alternatifler, kritik hatalar, kaynaklar |
 | `answer-evaluation.v1` | soru + rubrik + cevap | sınıf, puan, teşhis, eylem, güven ve kaynak kapsamı |
+| `reteaching.v1` | doğrulanmış değerlendirme + rubrik + kaynaklar | aşama 1, doğru noktalar, küçük ipucu, yeniden deneme istemi, güven ve kaynaklar |
 
 Değerlendirme sınıfları: `fully_correct`, `alternative_correct`,
 `partially_correct`, `critical_error`, `incorrect`, `uncertain`.
@@ -29,6 +30,13 @@ Değerlendirme sınıfları: `fully_correct`, `alternative_correct`,
 
 Mevcut yerel sağlayıcı yalnızca `book` kaynak kapsamını kullanır. Geçerli
 `answer-evaluation.v1` olmadan attempt, mastery veya review güncellenmez.
+Eksik/yanlış değerlendirmedeki `hint|reteach` eylemi için `reteaching.v1`
+transaction öncesinde doğrulanır; kaynak kapsamı dışındaki ipucu reddedilir.
+
+Destekli deneme seviyesi sağlayıcı veya istemci beyanı değildir. Assessment
+servisi aynı sorunun önceki doğrulanmış `nextAction` değerinden `0|1` olarak
+türetir ve attempt ile birlikte saklar. Böylece ipucuyla doğru cevap bağımsız
+mastery kanıtı gibi işlenemez.
 
 ## M3 kapsamında henüz uygulanmayan görevler
 
