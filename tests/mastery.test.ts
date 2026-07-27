@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scheduleReview, updateMastery } from "@/server/domain/mastery";
+import { calculateMasteryFromEvidence, scheduleReview } from "@/server/domain/mastery";
 import type { Evaluation } from "@/server/domain/contracts";
 
 const evaluation: Evaluation = {
@@ -19,10 +19,55 @@ const evaluation: Evaluation = {
 
 describe("hâkimiyet ve tekrar", () => {
   it("bağımsız alternatif doğru cevabı hâkimiyete işler", () => {
-    expect(updateMastery(undefined, evaluation)).toMatchObject({
+    expect(calculateMasteryFromEvidence([
+      { questionId: "question-1", evaluation },
+    ])).toMatchObject({
       knowledgeMastery: 20,
       recallConfidence: 15,
       independentCorrectCount: 1,
+    });
+  });
+
+  it("aynı sorunun tekrar gönderimini yeni öğrenme kanıtı saymaz", () => {
+    expect(calculateMasteryFromEvidence([
+      { questionId: "question-1", evaluation },
+      { questionId: "question-1", evaluation },
+      { questionId: "question-1", evaluation },
+    ])).toMatchObject({
+      knowledgeMastery: 20,
+      recallConfidence: 15,
+      independentCorrectCount: 1,
+    });
+  });
+
+  it("aynı sorudaki daha iyi cevabı önceki zayıf kanıtın yerine geçirir", () => {
+    const incorrect: Evaluation = {
+      ...evaluation,
+      classification: "incorrect",
+      score: 0,
+      correctPoints: [],
+      missingPoints: ["önbellek"],
+      feedback: "Henüz doğru değil.",
+      nextAction: "reteach",
+    };
+    expect(calculateMasteryFromEvidence([
+      { questionId: "question-1", evaluation: incorrect },
+      { questionId: "question-1", evaluation },
+    ])).toMatchObject({
+      knowledgeMastery: 20,
+      recallConfidence: 15,
+      independentCorrectCount: 1,
+    });
+  });
+
+  it("farklı sorulardan gelen bağımsız doğru kanıtları biriktirir", () => {
+    expect(calculateMasteryFromEvidence([
+      { questionId: "question-1", evaluation },
+      { questionId: "question-2", evaluation },
+    ])).toMatchObject({
+      knowledgeMastery: 40,
+      recallConfidence: 30,
+      independentCorrectCount: 2,
     });
   });
 
