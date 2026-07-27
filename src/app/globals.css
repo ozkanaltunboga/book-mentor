@@ -216,7 +216,16 @@ button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px sol
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
-@media (max-width: 850px) {
+@media (min-width: 1440px) {
+  body:has(.home-page) .site-header,
+  .home-page { width: min(1760px, calc(100% - 160px)); }
+  .home-grid {
+    grid-template-columns: minmax(0, 1.22fr) minmax(460px, .78fr);
+    gap: clamp(90px, 7vw, 140px);
+  }
+  .hero-copy { max-width: 720px; }
+  .upload-panel { width: 100%; max-width: 620px; justify-self: end; }
+}@media (max-width: 850px) {
   .site-header p { display: none; }
   .home-grid, .lesson-layout, .chart-grid, .progress-grid { grid-template-columns: 1fr; }
   .book-grid { grid-template-columns: 1fr 1fr; }
