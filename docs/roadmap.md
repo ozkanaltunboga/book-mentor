@@ -117,6 +117,8 @@ M3 kabul hedefi:
 - ✅ Analiz yoğunluk ve zorluk grafikleri
 - ✅ İçerik/hâkimiyet kartları, radar ve ısı haritası temeli
 - ✅ Azaltılmış hareket tercihi
+- ✅ Ana ekranın 1440 piksel üzerindeki geniş ekranlarda kontrollü akışkan
+  yerleşimi
 - 🟡 Öğrenme yolu liste/görsel hibritidir; tam kavram/ön koşul grafiği değildir
 - ⬜ Etkileşimli kavram ağı
 - ⬜ Ön koşul grafiği

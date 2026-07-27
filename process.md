@@ -102,6 +102,27 @@ verilmiş mühendislik tahminidir.
 
 ## Değişiklik günlüğü
 
+### 2026-07-27 — Ana ekran geniş ekran yerleşimi
+
+- Ana ekranın 1360 pikseldeki 1180 piksellik mevcut yerleşimi korundu.
+- 1440 piksel ve üzerindeki ekranlarda ana içerik ile üst başlık kontrollü
+  biçimde genişletildi; 1920 piksel görünümde içerik 1760 piksele ulaşıyor ve
+  iki yandaki boşluk 80 piksele düşüyor.
+- Kahraman alanı ve PDF yükleme paneli oranları geniş ekran için dengelendi;
+  metin satır uzunluğu 720, yükleme paneli 620 pikselle sınırlandı.
+- Davranış ayrı `feature/responsive-home-layout` dalında ve temiz `main`
+  tabanlı çalışma ağacında geliştirildi.
+- TDD RED kanıtında 1920 piksel görünümde ana ekran genişliği 1180 pikselde
+  kalıyordu; yeni Playwright testi bu değerin en az 1680 olmasını bekliyordu.
+- Doğrulama: lint ve TypeScript strict kontrolü geçti, `28/28` birim testi,
+  production build, `3/3` web E2E, `2/2` Electron E2E ve `npm audit` 0 açıkla
+  geçti.
+- İlerleme yüzdesi değişmedi; çalışma mevcut M7 arayüz temelinin geniş ekran
+  kullanılabilirliğini iyileştirdi.
+- Kalan iş: analiz, ders ve ilerleme ekranlarının geniş ekran kullanımı ayrı
+  görsel kabul ve feature çalışmalarıyla ele alınmalı.
+- Sıradaki adım: kullanıcının masaüstü tam ekran görüntüsüyle görsel kabulü.
+
 ### 2026-07-27 — Ders ve soru çıktılarında runtime sözleşme kapısı
 
 - `lesson.v1` ve `question.v1` sağlayıcı çıktıları için çalışma zamanı Zod
@@ -196,7 +217,7 @@ Son tam doğrulamada:
 - Lint: geçti
 - TypeScript strict kontrolü: geçti
 - Birim testleri: `28/28`
-- Web E2E: `2/2`
+- Web E2E: `3/3`
 - Masaüstü E2E: `2/2`
 - Paketlenmiş Windows uygulamasında gerçek PDF analizi: geçti
 - Uygulama kapanıp açıldığında yarım analizi sürdürme: geçti
