@@ -97,9 +97,12 @@ sağlayıcıya gönderilecek ve bu davranış kullanıcıya açıkça anlatılac
 - Açık uçlu cevap verebilir.
 - Rubrik sonucunu ve güncellenen mastery değerini görebilir.
 - İlerleme radar/ısı haritasını açabilir.
-- Ana ekranı normal masaüstü genişliğinde aynı düzenle, 1440 piksel üzerindeki
-  tam ekranlarda ise daha az yan boşluk ve kontrollü genişleyen iki sütunla
+- Ana ekran, analiz, ders ve ilerleme sayfalarını normal masaüstü genişliğinde
+  aynı düzenle; 1440 piksel üzerindeki tam ekranlarda ise daha az yan boşlukla
   kullanabilir.
+- Süre grafiğindeki bölümleri üst üste binen başlıklar yerine kaynak sırasını
+  gösteren kısa numaralarla okuyabilir; tam başlık ve süreyi çubuk araç ipucunda
+  görebilir.
 
 ### Analiz tam olarak ne kadar akıllı?
 

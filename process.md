@@ -102,6 +102,31 @@ verilmiş mühendislik tahminidir.
 
 ## Değişiklik günlüğü
 
+### 2026-07-27 — Geniş ekran öğrenme sayfaları ve okunabilir süre grafiği
+
+- 1440 piksel ve üzerindeki ekranlarda analiz, ders, ilerleme ve analiz durumu
+  sayfa kabukları ana ekranla aynı kontrollü genişliğe getirildi.
+- Ders ekranının metin sütunu aşırı uzatılmadan 320 piksellik kaynak paneli ve
+  en fazla 1100 piksellik içerik alanıyla merkezlendi.
+- Süre grafiğinde üst üste binen uzun başlıklar yerine `01`, `02` biçimindeki
+  kaynak-sırası kodları kullanıldı; Recharts görünür alana göre etiket
+  seyreltiyor, tam bölüm adı ve süre çubuk araç ipucunda korunuyor.
+- Grafiğin altına numaraların anlamını açıklayan kısa kullanım notu eklendi.
+  Öğrenme yolu listesi tam başlıkları görünür tutmaya devam ediyor.
+- TDD RED kanıtında analiz ve ilerleme 1180, ders 1240 pikselde kalıyor ve kısa
+  grafik etiketi üretilmiyordu. GREEN testleri üç sayfanın en az 1680 piksele
+  genişlediğini ve eksen etiketlerinin iki basamaklı olduğunu doğruladı.
+- Doğrulama: lint ve TypeScript strict kontrolü geçti, `29/29` birim testi,
+  production build, `3/3` web E2E, `2/2` Electron E2E ve `npm audit` 0 açıkla
+  geçti.
+- Coverage eklentisi projede kurulu olmadığından ayrıca coverage raporu
+  üretilemedi; yeni saf grafik dönüşümü sınırları birim testinde, görünür
+  bileşen davranışı tam E2E yolculuğunda kapsandı.
+- Kalan iş: kullanıcının analiz, ders ve ilerleme ekranlarını gerçek kitabıyla
+  tam ekran görsel kabul testinden geçirmesi.
+- Sıradaki adım: responsive ve PDF yapı feature dallarını kabul sonrası
+  `main` üzerinde birleştirmek.
+
 ### 2026-07-27 — Ana ekran geniş ekran yerleşimi
 
 - Ana ekranın 1360 pikseldeki 1180 piksellik mevcut yerleşimi korundu.
@@ -216,7 +241,7 @@ Son tam doğrulamada:
 
 - Lint: geçti
 - TypeScript strict kontrolü: geçti
-- Birim testleri: `28/28`
+- Birim testleri: `29/29`
 - Web E2E: `3/3`
 - Masaüstü E2E: `2/2`
 - Paketlenmiş Windows uygulamasında gerçek PDF analizi: geçti
