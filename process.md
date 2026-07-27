@@ -102,6 +102,32 @@ verilmiş mühendislik tahminidir.
 
 ## Değişiklik günlüğü
 
+### 2026-07-27 — PDF yapı ve responsive arayüz entegrasyonu
+
+- `feature/pdf-structure-hardening` ve `feature/responsive-home-layout`,
+  güncel `origin/main` tabanlı `feature/pdf-responsive-integration` dalında
+  geçmişleri korunarak merge edildi.
+- Kod ve testler otomatik birleşti. `process.md` çatışmasında iki feature’ın
+  değişiklik günlükleri birlikte korunarak çözüldü.
+- Grafik veri dönüşümü React render bileşeninden ayrı saf modüle taşındı;
+  böylece birim testi render satırlarını yapay biçimde coverage kapsamına
+  almadan gerçek dönüşümü ölçüyor.
+- Değişen modül coverage değerleri: PDF analizi statements `%98,38`, branches
+  `%89,79`, functions `%100`, lines `%100`; grafik veri dönüşümü `%100`.
+- Birleşik doğrulama: lint ve TypeScript strict geçti, `34/34` birim testi,
+  production build, `3/3` web E2E, paketlenmiş Electron smoke `1/1`,
+  geliştirme/restart Electron E2E `1/1` ve `npm audit` 0 açıkla geçti.
+- İlk geliştirme Electron denemesi, kullanıcının açık responsive BookMentor
+  örneğinin `requestSingleInstanceLock()` kilidi nedeniyle pencere açmadan
+  zaman aşımına uğradı. Açık örnek kapandıktan sonra aynı test değişiklik
+  yapılmadan temiz koşulda geçti; ürün regresyonu bulunmadı.
+- Kullanıcının geniş ekran analiz panosu, kısa grafik etiketleri ve öğrenme yolu
+  ekran görüntüleri görsel kabul kanıtı olarak alındı.
+- Kalan risk: Eski tamamlanmış kitaplar otomatik yeniden analiz edilmez; yeni
+  PDF yapı davranışı için mevcut yanlış kitap kaydı silinip yeniden yüklenmeli.
+- Sıradaki adım: entegrasyon dalını pull request incelemesiyle `main`e taşımak
+  ve birleşik masaüstü sürümünde gerçek LPIC PDF kabulünü tekrarlamak.
+
 ### 2026-07-27 — Gerçek PDF bölüm yapısı sağlamlaştırması
 
 - Geliştirme `main` yerine `feature/pdf-structure-hardening` dalında TDD ile
@@ -144,6 +170,7 @@ verilmiş mühendislik tahminidir.
   ilerlemeyi koruyan sürümlü yeniden analiz ayrı bir özellik olarak tasarlanacak.
 - Sıradaki adım: Aynı gerçek LPIC PDF ile üçüncü manuel kabul testi; ardından
   bölüm, konu ve mikro konu hiyerarşisi ile düşük güven inceleme akışı.
+
 ### 2026-07-27 — Geniş ekran öğrenme sayfaları ve okunabilir süre grafiği
 
 - 1440 piksel ve üzerindeki ekranlarda analiz, ders, ilerleme ve analiz durumu
@@ -283,7 +310,7 @@ Son tam doğrulamada:
 
 - Lint: geçti
 - TypeScript strict kontrolü: geçti
-- Birim testleri: `29/29`
+- Birim testleri: `34/34`
 - Web E2E: `3/3`
 - Masaüstü E2E: `2/2`
 - Paketlenmiş Windows uygulamasında gerçek PDF analizi: geçti
