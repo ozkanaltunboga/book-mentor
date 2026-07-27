@@ -90,6 +90,31 @@ describe("kitap yapı analizi", () => {
     ]);
     expect(result[0]).toMatchObject({ startPage: 3, endPage: 3 });
   });
+  it("sayfa numarasız bölüm kataloğunu gerçek bölüm başlangıcı saymaz", () => {
+    const result = analyzePages([
+      [
+        "The LPI 201",
+        "Exam",
+        "Chapter 1: Starting a System",
+        "Chapter 2: Maintaining the System",
+        "Chapter 3: Mastering the Kernel",
+        "Chapter 4: Managing the Filesystem",
+        "Chapter 5: Administering Advanced Storage Devices",
+        "Chapter 6: Navigating Network Services",
+        "Part",
+        "I",
+      ].join("\n"),
+      "Chapter 1: Starting a System\nExam objectives and the Linux boot process.",
+      "Chapter 2: Maintaining the System\nMaintenance and recovery tasks.",
+    ]);
+
+    expect(result[0]).toMatchObject({
+      title: "Chapter 1: Starting a System",
+      startPage: 2,
+      endPage: 2,
+    });
+    expect(result[0].topic.quote).not.toContain("The LPI 201");
+  });
   it("çok uzun bölüm sürelerini kullanıcıya makul bir üst sınırla sunar", () => {
     const longPage = `Chapter 1: Large Systems\n${"architecture ".repeat(30_000)}`;
     const [result] = analyzePages([longPage]);
