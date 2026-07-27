@@ -10,7 +10,7 @@ import {
 import { evaluationSchema, rubricSchema } from "@/server/domain/contracts";
 import { DomainError } from "@/server/domain/errors";
 import { learningProvider } from "@/server/domain/local-provider";
-import { scheduleReview, updateMastery } from "@/server/domain/mastery";
+import { calculateMasteryFromEvidence, scheduleReview } from "@/server/domain/mastery";
 
 export async function evaluateAttempt(questionId: string, answer: string) {
   const question = await db.query.questions.findFirst({ where: eq(questions.id, questionId) });
@@ -20,27 +20,45 @@ export async function evaluateAttempt(questionId: string, answer: string) {
   const evaluation = evaluationSchema.parse(
     await learningProvider.evaluate({ answer, rubric, sourceIds }),
   );
-  const current = await db.query.topicMastery.findFirst({
-    where: eq(topicMastery.topicId, question.topicId),
-  });
-  const next = updateMastery(current ? {
-    knowledgeMastery: current.knowledgeMastery,
-    recallConfidence: current.recallConfidence,
-    independentCorrectCount: current.independentCorrectCount,
-    criticalErrorCount: current.criticalErrorCount,
-  } : undefined, evaluation);
   const now = new Date();
-  const review = scheduleReview(next.knowledgeMastery, now);
+  const nowIso = now.toISOString();
 
-  db.transaction((tx) => {
+  return db.transaction((tx) => {
+    const current = tx.select().from(topicMastery)
+      .where(eq(topicMastery.topicId, question.topicId)).get();
+    const existingReview = tx.select().from(reviewSchedules)
+      .where(eq(reviewSchedules.topicId, question.topicId)).get();
+
     tx.insert(attempts).values({
       id: randomUUID(),
       questionId,
       topicId: question.topicId,
       answer,
       evaluationJson: JSON.stringify(evaluation),
-      createdAt: now.toISOString(),
+      createdAt: nowIso,
     }).run();
+
+    const evidence = tx.select({
+      questionId: attempts.questionId,
+      evaluationJson: attempts.evaluationJson,
+    }).from(attempts).where(eq(attempts.topicId, question.topicId)).all().map((item) => ({
+      questionId: item.questionId,
+      evaluation: evaluationSchema.parse(JSON.parse(item.evaluationJson)),
+    }));
+    const next = calculateMasteryFromEvidence(evidence);
+    const masteryChanged = !current
+      || current.knowledgeMastery !== next.knowledgeMastery
+      || current.recallConfidence !== next.recallConfidence
+      || current.independentCorrectCount !== next.independentCorrectCount
+      || current.criticalErrorCount !== next.criticalErrorCount;
+    const shouldReschedule = !existingReview || masteryChanged;
+    const review = shouldReschedule
+      ? scheduleReview(next.knowledgeMastery, now)
+      : { dueAt: new Date(existingReview.dueAt), intervalDays: existingReview.intervalDays };
+    const lastIndependentCorrectAt = next.independentCorrectCount > (current?.independentCorrectCount ?? 0)
+      ? nowIso
+      : current?.lastIndependentCorrectAt;
+
     tx.insert(topicMastery).values({
       id: current?.id ?? randomUUID(),
       topicId: question.topicId,
@@ -49,12 +67,9 @@ export async function evaluateAttempt(questionId: string, answer: string) {
       recallConfidence: next.recallConfidence,
       independentCorrectCount: next.independentCorrectCount,
       criticalErrorCount: next.criticalErrorCount,
-      lastStudiedAt: now.toISOString(),
-      lastIndependentCorrectAt:
-        next.independentCorrectCount > (current?.independentCorrectCount ?? 0)
-          ? now.toISOString()
-          : current?.lastIndependentCorrectAt,
-      updatedAt: now.toISOString(),
+      lastStudiedAt: nowIso,
+      lastIndependentCorrectAt,
+      updatedAt: nowIso,
     }).onConflictDoUpdate({
       target: topicMastery.topicId,
       set: {
@@ -63,31 +78,35 @@ export async function evaluateAttempt(questionId: string, answer: string) {
         recallConfidence: next.recallConfidence,
         independentCorrectCount: next.independentCorrectCount,
         criticalErrorCount: next.criticalErrorCount,
-        lastStudiedAt: now.toISOString(),
-        lastIndependentCorrectAt:
-          next.independentCorrectCount > (current?.independentCorrectCount ?? 0)
-            ? now.toISOString()
-            : current?.lastIndependentCorrectAt,
-        updatedAt: now.toISOString(),
+        lastStudiedAt: nowIso,
+        lastIndependentCorrectAt,
+        updatedAt: nowIso,
       },
     }).run();
-    tx.insert(reviewSchedules).values({
-      id: randomUUID(),
-      topicId: question.topicId,
-      dueAt: review.dueAt.toISOString(),
-      intervalDays: review.intervalDays,
-      reason: evaluation.classification,
-      updatedAt: now.toISOString(),
-    }).onConflictDoUpdate({
-      target: reviewSchedules.topicId,
-      set: {
+
+    if (shouldReschedule) {
+      tx.insert(reviewSchedules).values({
+        id: existingReview?.id ?? randomUUID(),
+        topicId: question.topicId,
         dueAt: review.dueAt.toISOString(),
         intervalDays: review.intervalDays,
         reason: evaluation.classification,
-        updatedAt: now.toISOString(),
-      },
-    }).run();
-  });
+        updatedAt: nowIso,
+      }).onConflictDoUpdate({
+        target: reviewSchedules.topicId,
+        set: {
+          dueAt: review.dueAt.toISOString(),
+          intervalDays: review.intervalDays,
+          reason: evaluation.classification,
+          updatedAt: nowIso,
+        },
+      }).run();
+    }
 
-  return { evaluation, mastery: next, review: { ...review, dueAt: review.dueAt.toISOString() } };
+    return {
+      evaluation,
+      mastery: next,
+      review: { ...review, dueAt: review.dueAt.toISOString() },
+    };
+  });
 }

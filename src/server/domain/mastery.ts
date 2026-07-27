@@ -7,29 +7,59 @@ export interface MasteryState {
   criticalErrorCount: number;
 }
 
-export function updateMastery(previous: MasteryState | undefined, evaluation: Evaluation): MasteryState {
-  const current = previous ?? {
-    knowledgeMastery: 0,
-    recallConfidence: 0,
-    independentCorrectCount: 0,
-    criticalErrorCount: 0,
-  };
-  if (evaluation.classification === "uncertain") return current;
+export interface MasteryEvidence {
+  questionId: string;
+  evaluation: Evaluation;
+}
 
-  const weight: Record<Evaluation["classification"], number> = {
-    fully_correct: 22,
-    alternative_correct: 20,
-    partially_correct: 8,
-    critical_error: -12,
-    incorrect: -8,
-    uncertain: 0,
-  };
-  const correct = ["fully_correct", "alternative_correct"].includes(evaluation.classification);
+interface EvidenceImpact {
+  knowledge: number;
+  recall: number;
+  independentCorrect: boolean;
+}
+
+const impacts: Record<Evaluation["classification"], EvidenceImpact | null> = {
+  fully_correct: { knowledge: 22, recall: 15, independentCorrect: true },
+  alternative_correct: { knowledge: 20, recall: 15, independentCorrect: true },
+  partially_correct: { knowledge: 8, recall: -8, independentCorrect: false },
+  critical_error: { knowledge: -12, recall: -8, independentCorrect: false },
+  incorrect: { knowledge: -8, recall: -8, independentCorrect: false },
+  uncertain: null,
+};
+
+export function calculateMasteryFromEvidence(evidence: MasteryEvidence[]): MasteryState {
+  const bestByQuestion = new Map<string, Evaluation>();
+  const questionsWithCriticalError = new Set<string>();
+
+  for (const item of evidence) {
+    if (item.evaluation.classification === "critical_error") {
+      questionsWithCriticalError.add(item.questionId);
+    }
+    const candidateImpact = impacts[item.evaluation.classification];
+    if (!candidateImpact) continue;
+    const current = bestByQuestion.get(item.questionId);
+    const currentImpact = current ? impacts[current.classification] : null;
+    if (!currentImpact || candidateImpact.knowledge > currentImpact.knowledge) {
+      bestByQuestion.set(item.questionId, item.evaluation);
+    }
+  }
+
+  let knowledgeMastery = 0;
+  let recallConfidence = 0;
+  let independentCorrectCount = 0;
+  for (const best of bestByQuestion.values()) {
+    const impact = impacts[best.classification];
+    if (!impact) continue;
+    knowledgeMastery += impact.knowledge;
+    recallConfidence += impact.recall;
+    independentCorrectCount += impact.independentCorrect ? 1 : 0;
+  }
+
   return {
-    knowledgeMastery: Math.max(0, Math.min(100, current.knowledgeMastery + weight[evaluation.classification])),
-    recallConfidence: Math.max(0, Math.min(100, current.recallConfidence + (correct ? 15 : -8))),
-    independentCorrectCount: current.independentCorrectCount + (correct ? 1 : 0),
-    criticalErrorCount: current.criticalErrorCount + (evaluation.classification === "critical_error" ? 1 : 0),
+    knowledgeMastery: Math.max(0, Math.min(100, knowledgeMastery)),
+    recallConfidence: Math.max(0, Math.min(100, recallConfidence)),
+    independentCorrectCount,
+    criticalErrorCount: questionsWithCriticalError.size,
   };
 }
 
