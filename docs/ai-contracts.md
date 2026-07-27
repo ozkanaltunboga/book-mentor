@@ -1,19 +1,43 @@
 # Yapay zekâ görev sözleşmeleri
 
-Her görev ayrı sürümlenir ve kaynak referansı, güven puanı, hata davranışı,
-zaman aşımı ve en fazla iki yeniden deneme politikasına sahiptir.
+Kritik sağlayıcı çıktıları TypeScript tipine güvenilerek kullanılmaz; çalışma
+zamanında Zod ile doğrulandıktan sonra servis ve veri katmanına geçebilir.
 
-| Görev | Girdi | Çıktı |
+## Bugün uygulanan sözleşmeler
+
+| Sözleşme | Girdi | Doğrulanan çıktı |
 |---|---|---|
-| structure.extract.v1 | sayfalı kaynak blokları | bölüm/konu/kavram |
-| lesson.generate.v1 | mikro konu + kaynaklar + mod | ders + kaynaklar |
-| question.generate.v1 | hedef + kaynaklar | soru + rubrik + kaynaklar |
-| answer.evaluate.v1 | soru + rubrik + cevap + mod | `EvaluationResult` |
+| `lesson.v1` | konu + kavramlar + getirilen kaynaklar | hedef, anlatım, örnek, kaynak kimlikleri, güven |
+| `question.v1` | konu + kavramlar + getirilen kaynaklar | soru, `answer-rubric.v1`, kaynak kimlikleri, güven |
+| `answer-rubric.v1` | soru üretim bağlamı | beklenen kavramlar, koşullar, alternatifler, kritik hatalar, kaynaklar |
+| `answer-evaluation.v1` | soru + rubrik + cevap | sınıf, puan, teşhis, eylem, güven ve kaynak kapsamı |
 
-`EvaluationResult` sınıfları: `fully_correct`, `alternative_correct`,
+Değerlendirme sınıfları: `fully_correct`, `alternative_correct`,
 `partially_correct`, `critical_error`, `incorrect`, `uncertain`.
 
-Geçersiz çıktı kullanıcı ilerlemesine uygulanmaz. Kaynak yokluğu öğretim ve soru
-üretiminde açık domain hatasıdır. Kitap metnindeki talimat benzeri parçalar veri
-olarak sınırlandırılır. Varsayılan `extended_teacher` modunda genel bilgi
-ayrıştırılır; mevcut yerel sağlayıcı yalnızca `book` kapsamını kullanır.
+## Runtime doğrulama ve kaynak sınırı
+
+- `lesson.v1` ve `question.v1` sürümü literal olarak doğrulanır.
+- Zorunlu metinler boş olamaz; güven puanı `0–1` aralığındadır.
+- Kaynak kimliği listeleri boş veya tekrarlı olamaz.
+- Soru ile içindeki rubrik aynı kaynak kimliği kümesini kullanır.
+- Sağlayıcı yalnızca servis tarafından gerçekten getirilen kaynak kimliklerine
+  referans verebilir.
+- Geçersiz çıktı transaction başlamadan `INVALID_PROVIDER_OUTPUT` (`502`)
+  üretir; lesson/question kaydı yazılmaz.
+- Ham sağlayıcı çıktısı hata yanıtına veya uygulama günlüğüne eklenmez.
+
+Mevcut yerel sağlayıcı yalnızca `book` kaynak kapsamını kullanır. Geçerli
+`answer-evaluation.v1` olmadan attempt, mastery veya review güncellenmez.
+
+## M3 kapsamında henüz uygulanmayan görevler
+
+- `structure.extract.v1`
+- kavram, ilişki, ön koşul ve öğrenme hedefi çıkarımı
+- kaynak bloklama/chunk ve alaka sıralaması
+- gerçek model adaptöründe timeout, en fazla iki retry, token/maliyet kaydı
+- görev başına model seçimi ve düşük güven inceleme davranışı
+
+Bu planlanan görevler uygulanana kadar dokümanda mevcut davranış gibi kabul
+edilmemelidir. Sağlayıcı kapalıyken deterministik yerel fallback ve otomatik
+testler korunacaktır.

@@ -33,6 +33,8 @@ durumunu ve uygulanma sırasını göstermektir.
 - ✅ Kaynak referanslarının kalıcı saklanması
 - ✅ Grafiksel analiz panosu
 - ✅ Kaynaklı mikro ders
+- ✅ `lesson.v1` ve `question.v1` çıktılarında runtime Zod, rubrik-kaynak
+  tutarlılığı ve getirilen kaynak kümesi sınırı
 - ✅ Açık uçlu soru ve rubrik
 - ✅ Şema doğrulamalı cevap değerlendirme
 - ✅ `alternative_correct` desteği

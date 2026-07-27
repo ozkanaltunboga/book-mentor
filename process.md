@@ -33,7 +33,7 @@ verilmiş mühendislik tahminidir.
 | Analiz yaşam döngüsü | %75 | Kuyruk, aşama/yüzde, retry, restart ve hata ekranı var |
 | Kitap yapısı ve içerik analizi | %35 | Başlık gruplama ve kavram sıklığı var; gerçek semantik analiz yok |
 | RAG ve model orkestrasyonu | %20 | Kaynak sınırı ve sözleşmeler var; gerçek model/chunk indeksi yok |
-| Ders ve soru motoru | %35 | Mikro ders, örnek, açık uçlu soru ve rubrik var |
+| Ders ve soru motoru | %35 | Mikro ders, soru ve rubrik var; lesson/question çıktıları runtime Zod ve kaynak sınırıyla doğrulanıyor |
 | Adaptif öğretim | %10 | Çok aşamalı ipucu ve dinamik zorluk henüz yok |
 | Yerleştirme ve kişiselleştirme | %0 | Amaç, süre ve seviye testi henüz yok |
 | Hâkimiyet ve tekrar | %35 | Basit mastery/recall/review ve soru bazlı kanıt tekilleştirmesi var; tam tekrar merkezi yok |
@@ -102,6 +102,32 @@ verilmiş mühendislik tahminidir.
 
 ## Değişiklik günlüğü
 
+### 2026-07-27 — Ders ve soru çıktılarında runtime sözleşme kapısı
+
+- `lesson.v1` ve `question.v1` sağlayıcı çıktıları için çalışma zamanı Zod
+  şemaları eklendi; sürüm, zorunlu metinler, kaynaklar ve `0–1` güven puanı
+  doğrulanıyor.
+- Kaynak kimliklerinin boş veya tekrarlı olması reddediliyor. Soru çıktısı ile
+  içindeki rubrik aynı kaynak kümesini kullanmak zorunda.
+- Sağlayıcının yalnızca gerçekten getirilen kaynak kimliklerini kullanmasına
+  izin veriliyor; uydurulmuş veya kapsam dışı kaynak `INVALID_PROVIDER_OUTPUT`
+  (`502`) domain hatası üretiyor.
+- Ders ve soru çıktıları veritabanı transaction'ından önce ayrıştırılıyor;
+  geçersiz çıktı lesson/question kayıtlarına işlenmiyor ve ham model çıktısı
+  kullanıcıya veya loga taşınmıyor.
+- TDD RED checkpoint'i eksik şema/ayrıştırıcıları doğruladı. GREEN sonucunda
+  sözleşme testleri `8/8` ve geçerli yerel provider E2E akışı geçti.
+- Değişen `contracts.ts` modülünde coverage: statements `%96,15`, branches
+  `%91,66`, functions `%100`, lines `%100`.
+- Tam doğrulama: lint uyarısız, TypeScript strict, `28/28` birim testi,
+  production build, web E2E `2/2`, Electron E2E `2/2` ve `npm audit` 0 açık.
+- Toplam MVP ilerleme yüzdesi değişmedi; gerçek model adaptörü ve analiz görev
+  sözleşmeleri hâlen M3 kapsamındadır.
+- Kalan risk: Aynı konu için eşzamanlı iki lesson isteği çift lesson/question
+  kaydı üretebilir; şemada `lessons.topicId` benzersiz değildir.
+- Sıradaki adım: Ders oluşturma yarışını unique constraint, migration ve
+  eşzamanlı istek testiyle kapatmak.
+
 ### 2026-07-27 — Soru bazlı mastery kanıt bütünlüğü
 
 - Aynı soruya verilen tekrar cevapların mastery ve `independentCorrectCount`
@@ -169,7 +195,7 @@ Son tam doğrulamada:
 
 - Lint: geçti
 - TypeScript strict kontrolü: geçti
-- Birim testleri: `21/21`
+- Birim testleri: `28/28`
 - Web E2E: `2/2`
 - Masaüstü E2E: `2/2`
 - Paketlenmiş Windows uygulamasında gerçek PDF analizi: geçti

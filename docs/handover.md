@@ -393,6 +393,12 @@ profillerine sahiptir. Tek bir dev prompt'a bağlanmamalıdır.
 - `answer-rubric.v1`
 - `answer-evaluation.v1`
 
+`lesson.v1` ve `question.v1` çıktıları yalnızca TypeScript tipiyle değil çalışma
+zamanında Zod ile doğrulanır. Kaynak kimlikleri boş/tekrarlı olamaz; soru ve
+rubrik aynı kaynak kümesini kullanır; sağlayıcı yalnızca servis tarafından
+getirilen kaynak kimliklerine referans verebilir. İhlal transaction başlamadan
+`INVALID_PROVIDER_OUTPUT` (`502`) üretir ve lesson/question kaydı yazılmaz.
+
 ### Değerlendirme sınıfları neler?
 
 - `fully_correct`
