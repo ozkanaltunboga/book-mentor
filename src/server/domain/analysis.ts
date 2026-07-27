@@ -21,6 +21,7 @@ export interface AnalyzedChapter {
 
 const CHAPTER_HEADING = /^(bölüm|bolum|chapter|kısım|kisim|part)\s+[\divxlc]+[:.\s-]/i;
 const CHAPTER_PREFIX = /^(bölüm|bolum|chapter|kısım|kisim|part)\s+[\divxlc]+[:.\s-]*/i;
+const NARRATIVE_CHAPTER_REFERENCE = /\bthis\s+(chapter|part)\b|\bbu\s+(bölüm|kısım)\b/i;
 const MAX_CHAPTER_MINUTES = 480;
 
 interface TitleCandidate {
@@ -64,7 +65,9 @@ function titleCandidate(page: string, pageNumber: number): TitleCandidate {
   const tableOfContents = isTableOfContents(lines);
   const explicitLine = tableOfContents
     ? undefined
-    : lines.slice(0, 6).find((line) => CHAPTER_HEADING.test(line));
+    : lines.slice(0, 6).find((line) =>
+      CHAPTER_HEADING.test(line) && !NARRATIVE_CHAPTER_REFERENCE.test(line),
+    );
   const short = lines.find((line) =>
     line.length >= 4
     && line.length <= 80
