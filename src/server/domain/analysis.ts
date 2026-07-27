@@ -41,6 +41,8 @@ function isTableOfContents(lines: string[]): boolean {
   if (lines.some((line) => /^(içindekiler|contents|table of contents)$/i.test(line))) {
     return true;
   }
+  const chapterEntries = lines.filter((line) => CHAPTER_HEADING.test(line)).length;
+  if (chapterEntries >= 3) return true;
   const entries = lines.filter((line) =>
     /^(?:chapter|part|bölüm|bolum|kısım|kisim)\b.{3,}\s(?:\.{2,}\s*)?\d{1,4}$/i.test(line),
   ).length;
