@@ -225,7 +225,8 @@ button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px sol
   }
   .hero-copy { max-width: 720px; }
   .upload-panel { width: 100%; max-width: 620px; justify-self: end; }
-}@media (max-width: 850px) {
+}
+@media (max-width: 850px) {
   .site-header p { display: none; }
   .home-grid, .lesson-layout, .chart-grid, .progress-grid { grid-template-columns: 1fr; }
   .book-grid { grid-template-columns: 1fr 1fr; }
