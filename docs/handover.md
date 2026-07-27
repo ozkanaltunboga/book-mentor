@@ -97,17 +97,34 @@ sağlayıcıya gönderilecek ve bu davranış kullanıcıya açıkça anlatılac
 - Açık uçlu cevap verebilir.
 - Rubrik sonucunu ve güncellenen mastery değerini görebilir.
 - İlerleme radar/ısı haritasını açabilir.
+- Ana ekran, analiz, ders ve ilerleme sayfalarını normal masaüstü genişliğinde
+  aynı düzenle; 1440 piksel üzerindeki tam ekranlarda ise daha az yan boşlukla
+  kullanabilir.
+- Süre grafiğindeki bölümleri üst üste binen başlıklar yerine kaynak sırasını
+  gösteren kısa numaralarla okuyabilir; tam başlık ve süreyi çubuk araç ipucunda
+  görebilir.
 
 ### Analiz tam olarak ne kadar akıllı?
 
 Şimdilik sezgiseldir:
 
-- açık `BÖLÜM/BOLUM/CHAPTER/KISIM/PART` başlıklarını bulur,
-- başlıklar arasındaki sayfaları gruplar,
+- açık `BÖLÜM/BOLUM/CHAPTER/KISIM/PART` başlıklarını sayfanın üst kısmında bulur,
+- içindekiler sayfalarını ve tekrarlanan bölüm üstbilgilerini bölüm başlangıcı
+  olarak kullanmaz,
+- Introduction/önsöz içindeki `This chapter/part` ve `Bu bölüm/kısım`
+  açıklamalarını gerçek bölüm başlığı saymaz,
+- aynı fiziksel sayfadaki üç veya daha fazla bölüm başlığını, sayfa numarası
+  olmasa da Part/Exam kataloğu kabul edip kaynak başlangıcından çıkarır,
+- başlık sonundaki baskı sayfa numarasını temizler,
+- başlıklar arasındaki fiziksel sayfaları gruplar,
 - başlık yoksa 12 sayfalık kontrollü gruplar kullanır,
-- sözcük sıklığından temel kavram adayları çıkarır.
+- sözcük sıklığından temel kavram adayları çıkarır,
+- tek bölümün sezgisel süre tahminini en fazla 480 dakika gösterir.
 
-Gerçek semantik bölüm/konu/kavram analizi M3 kapsamındadır.
+Gerçek semantik bölüm/konu/kavram analizi M3 kapsamındadır. Bu sürümden önce
+analiz edilmiş tamamlanmış kitaplar otomatik yeniden işlenmez; yeni davranışı
+manuel doğrulamak için kitap silinip yeniden yüklenmelidir. Kullanıcı ilerlemesini
+koruyan sürümlü yeniden analiz henüz yoktur.
 
 ### Cevap değerlendirme gerçek AI mı?
 
@@ -153,7 +170,7 @@ korunmuştur.
 
 ### Test ve kalite
 
-- Vitest
+- Vitest ve V8 coverage (`npm run test:coverage`)
 - Playwright web E2E
 - Playwright Electron E2E
 - ESLint
@@ -462,6 +479,7 @@ Sonra `http://localhost:3000`.
 
 ```powershell
 npm run check
+npm run test:coverage
 npm run test:e2e
 npm run test:desktop
 npm audit
@@ -591,16 +609,19 @@ Yeni kod şu kuralları bozmamalıdır:
 
 ## Yeni özellik nasıl eklenmeli?
 
-1. Önce kök şartnamedeki ilgili davranış bulunur.
-2. Gerekirse ADR yazılır.
-3. Veri değişecekse migration ve eski veri backfill'i tasarlanır.
-4. Domain davranışı route/UI'dan ayrı uygulanır.
-5. Kritik çıktı Zod şemasına bağlanır.
-6. Birim testi yazılır.
-7. En az bir gerçek kullanıcı yolculuğu E2E'ye eklenir.
-8. Windows paketli uygulama etkileniyorsa `test:desktop` çalıştırılır.
-9. Roadmap ve `process.md` güncellenir.
-10. Yeni kurucu ancak tüm kapılar yeşilken üretilir.
+1. Güncel ve temiz `main` üzerinden `feature/<kısa-ad>` dalı açılır.
+2. Önce kök şartnamedeki ilgili davranış bulunur.
+3. Gerekirse ADR yazılır.
+4. Veri değişecekse migration ve eski veri backfill'i tasarlanır.
+5. Domain davranışı route/UI'dan ayrı uygulanır.
+6. Kritik çıktı Zod şemasına bağlanır.
+7. Önce başarısız regresyon testi ve RED checkpoint commit'i oluşturulur.
+8. Minimal uygulama aynı testi geçirir ve GREEN checkpoint commit'i oluşturulur.
+9. En az bir gerçek kullanıcı yolculuğu E2E'ye eklenir.
+10. Windows paketli uygulama etkileniyorsa `test:desktop` çalıştırılır.
+11. Roadmap ve `process.md` güncellenir.
+12. Dal push edilir; tüm kapılar ve inceleme tamamlanınca PR ile `main`e alınır.
+13. Yeni kurucu ancak tüm kapılar yeşilken üretilir.
 
 ### Ne yapılmamalı?
 
@@ -642,7 +663,8 @@ Bu aşamada model sağlayıcısı seçilirken:
 > Resmî uzak depo:
 > `https://github.com/ozkanaltunboga/book-mentor`
 >
-> Yerel çalışma klasörü `main` dalında SSH `origin` ile bu depoya bağlıdır.
+> Varsayılan dal `main`, SSH `origin` ile bu depoya bağlıdır. Özellik çalışmaları
+> temiz `main`den açılan `feature/*` dallarında yürütülür.
 > GitHub CLI kimlik doğrulaması `ozkanaltunboga` hesabıyla yapılmıştır. Kurucu,
 > yerel veritabanı, kullanıcı PDF'leri ve derleme çıktıları Git'e eklenmez.
 
@@ -656,12 +678,13 @@ güncellenir. Bu adım sonraki bir dokümantasyon işine ertelenmez.
 
 ### Çalışma sonunda GitHub'a nasıl teslim edilir?
 
-1. İlgili testler çalıştırılır ve sonuçları `process.md` içine yazılır.
-2. Yalnızca bu işe ait dosyalar stage edilir.
-3. Değişikliği açıklayan kısa ve anlamlı bir commit oluşturulur.
-4. Mevcut dal resmî `origin` deposuna push edilir.
-5. Varsayılan dal korumalıysa özellik dalından pull request açılır.
-6. Push başarısızsa yerel commit kimliği ve engel teslim raporunda belirtilir.
+1. Özellik için temiz `main`den `feature/*` dalı açıldığı doğrulanır.
+2. İlgili testler çalıştırılır ve sonuçları `process.md` içine yazılır.
+3. Yalnızca bu işe ait dosyalar stage edilir.
+4. RED/GREEN kanıtları dahil kısa ve anlamlı commit'ler korunur.
+5. Mevcut özellik dalı resmî `origin` deposuna push edilir.
+6. Pull request açılır; kalite kapıları ve kullanıcı onayı sonrası `main`e alınır.
+7. Push başarısızsa yerel commit kimliği ve engel teslim raporunda belirtilir.
 
 Force push normal çalışma akışının parçası değildir.
 

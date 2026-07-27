@@ -102,6 +102,121 @@ verilmiş mühendislik tahminidir.
 
 ## Değişiklik günlüğü
 
+### 2026-07-27 — PDF yapı ve responsive arayüz entegrasyonu
+
+- `feature/pdf-structure-hardening` ve `feature/responsive-home-layout`,
+  güncel `origin/main` tabanlı `feature/pdf-responsive-integration` dalında
+  geçmişleri korunarak merge edildi.
+- Kod ve testler otomatik birleşti. `process.md` çatışmasında iki feature’ın
+  değişiklik günlükleri birlikte korunarak çözüldü.
+- Grafik veri dönüşümü React render bileşeninden ayrı saf modüle taşındı;
+  böylece birim testi render satırlarını yapay biçimde coverage kapsamına
+  almadan gerçek dönüşümü ölçüyor.
+- Değişen modül coverage değerleri: PDF analizi statements `%98,38`, branches
+  `%89,79`, functions `%100`, lines `%100`; grafik veri dönüşümü `%100`.
+- Birleşik doğrulama: lint ve TypeScript strict geçti, `34/34` birim testi,
+  production build, `3/3` web E2E, paketlenmiş Electron smoke `1/1`,
+  geliştirme/restart Electron E2E `1/1` ve `npm audit` 0 açıkla geçti.
+- İlk geliştirme Electron denemesi, kullanıcının açık responsive BookMentor
+  örneğinin `requestSingleInstanceLock()` kilidi nedeniyle pencere açmadan
+  zaman aşımına uğradı. Açık örnek kapandıktan sonra aynı test değişiklik
+  yapılmadan temiz koşulda geçti; ürün regresyonu bulunmadı.
+- Kullanıcının geniş ekran analiz panosu, kısa grafik etiketleri ve öğrenme yolu
+  ekran görüntüleri görsel kabul kanıtı olarak alındı.
+- Kalan risk: Eski tamamlanmış kitaplar otomatik yeniden analiz edilmez; yeni
+  PDF yapı davranışı için mevcut yanlış kitap kaydı silinip yeniden yüklenmeli.
+- Sıradaki adım: entegrasyon dalını pull request incelemesiyle `main`e taşımak
+  ve birleşik masaüstü sürümünde gerçek LPIC PDF kabulünü tekrarlamak.
+
+### 2026-07-27 — Gerçek PDF bölüm yapısı sağlamlaştırması
+
+- Geliştirme `main` yerine `feature/pdf-structure-hardening` dalında TDD ile
+  başlatıldı. Bundan sonraki özellikler için `feature/*`, hata düzeltmeleri için
+  `fix/*` ve pull request üzerinden ana dala birleştirme kuralı kalıcılaştırıldı.
+- İçindekiler başlıklı veya yoğun bölüm/sayfa numarası deseni taşıyan sayfalar
+  fiziksel bölüm başlangıcı olmaktan çıkarıldı.
+- Bölüm başlıklarının sonundaki baskı sayfa numaraları temizleniyor ve ardışık
+  sayfalarda tekrarlanan aynı bölüm üstbilgisi tek bölüm aralığında birleşiyor.
+- Başlık tespiti sayfanın ilk altı anlamlı satırıyla sınırlandı; önsöz/içindekiler
+  sayfaları açık bölüm bulunan kitaplarda yapay ilk bölüm üretmiyor.
+- Tek bölüm için sezgisel süre tahmini 480 dakika ile sınırlandı; ekran
+  görüntülerinde görülen 835+ dakikalık aykırı değer regresyon testine alındı.
+- Kalıcı `test:coverage` komutu ve Vitest V8 coverage sağlayıcısı eklendi;
+  üretilen `coverage/` çıktısı ESLint kapsamından çıkarıldı.
+- İlk gerçek LPIC kabul testinde bölüm sayısı `39`dan `13`e, toplam süre
+  `6705`ten `1435` dakikaya düştü ve sayfa numaralı tekrarlar temizlendi.
+  Ancak Introduction sayfasındaki “Chapter 5 ... This chapter...” açıklaması
+  `s.27` kaynaklı sahte ilk ders ürettiği için kabul testi reddedildi.
+- Anlatı cümlesine dönüşen `This chapter/part` ve `Bu bölüm/kısım` referansları
+  yapısal bölüm başlığı olmaktan çıkarıldı; gerçek bölüm açılışı korunuyor.
+- İkinci gerçek LPIC kabulünde yapı `12` temiz bölüme ve `1205` dakikaya
+  geriledi; ancak `s.56` kaynak sayfasının yalnızca sayfa numarasız Chapter 1–6
+  kataloğu olduğu salt okunur veri incelemesiyle doğrulandı. Kaynağın bu
+  katalogdan başlaması nedeniyle ders kabulü reddedildi.
+- Aynı sayfada üç veya daha fazla ayrı bölüm başlığı bulunan sayfa numarasız
+  Part/Exam genel bakış sayfaları artık katalog kabul edilip kaynak kapsamından
+  çıkarılıyor.
+- TDD kanıtı: ilk RED aşamasında 3, manuel kabul sonrası ikinci RED aşamasında
+  1 ve katalog bulgusu için üçüncü RED aşamasında 1 test hedef kusurlar
+  nedeniyle başarısızdı. GREEN sonucunda analiz testleri `8/8` geçti.
+  `analysis.ts` coverage: statements `%98,38`, branches `%89,79`, functions
+  `%100`, lines `%100`.
+- Tam doğrulama: lint uyarısız, TypeScript strict, `33/33` birim testi,
+  production build, web E2E `2/2`, Electron E2E `2/2` ve `npm audit` 0 açık.
+- İlerleme etkisi: M2 sezgisel yapı çıkarımı daha güvenilir hale geldi; gerçek
+  bölüm-alt başlık-konu hiyerarşisi ve semantik çıkarım hâlen M3 kapsamındadır.
+- Kalan risk: Daha önce tamamlanmış kitaplar otomatik yeniden analiz edilmez.
+  Mevcut yanlış sonuçları görmek için kitap silinip yeniden yüklenmelidir;
+  ilerlemeyi koruyan sürümlü yeniden analiz ayrı bir özellik olarak tasarlanacak.
+- Sıradaki adım: Aynı gerçek LPIC PDF ile üçüncü manuel kabul testi; ardından
+  bölüm, konu ve mikro konu hiyerarşisi ile düşük güven inceleme akışı.
+
+### 2026-07-27 — Geniş ekran öğrenme sayfaları ve okunabilir süre grafiği
+
+- 1440 piksel ve üzerindeki ekranlarda analiz, ders, ilerleme ve analiz durumu
+  sayfa kabukları ana ekranla aynı kontrollü genişliğe getirildi.
+- Ders ekranının metin sütunu aşırı uzatılmadan 320 piksellik kaynak paneli ve
+  en fazla 1100 piksellik içerik alanıyla merkezlendi.
+- Süre grafiğinde üst üste binen uzun başlıklar yerine `01`, `02` biçimindeki
+  kaynak-sırası kodları kullanıldı; Recharts görünür alana göre etiket
+  seyreltiyor, tam bölüm adı ve süre çubuk araç ipucunda korunuyor.
+- Grafiğin altına numaraların anlamını açıklayan kısa kullanım notu eklendi.
+  Öğrenme yolu listesi tam başlıkları görünür tutmaya devam ediyor.
+- TDD RED kanıtında analiz ve ilerleme 1180, ders 1240 pikselde kalıyor ve kısa
+  grafik etiketi üretilmiyordu. GREEN testleri üç sayfanın en az 1680 piksele
+  genişlediğini ve eksen etiketlerinin iki basamaklı olduğunu doğruladı.
+- Doğrulama: lint ve TypeScript strict kontrolü geçti, `29/29` birim testi,
+  production build, `3/3` web E2E, `2/2` Electron E2E ve `npm audit` 0 açıkla
+  geçti.
+- Coverage eklentisi projede kurulu olmadığından ayrıca coverage raporu
+  üretilemedi; yeni saf grafik dönüşümü sınırları birim testinde, görünür
+  bileşen davranışı tam E2E yolculuğunda kapsandı.
+- Kalan iş: kullanıcının analiz, ders ve ilerleme ekranlarını gerçek kitabıyla
+  tam ekran görsel kabul testinden geçirmesi.
+- Sıradaki adım: responsive ve PDF yapı feature dallarını kabul sonrası
+  `main` üzerinde birleştirmek.
+
+### 2026-07-27 — Ana ekran geniş ekran yerleşimi
+
+- Ana ekranın 1360 pikseldeki 1180 piksellik mevcut yerleşimi korundu.
+- 1440 piksel ve üzerindeki ekranlarda ana içerik ile üst başlık kontrollü
+  biçimde genişletildi; 1920 piksel görünümde içerik 1760 piksele ulaşıyor ve
+  iki yandaki boşluk 80 piksele düşüyor.
+- Kahraman alanı ve PDF yükleme paneli oranları geniş ekran için dengelendi;
+  metin satır uzunluğu 720, yükleme paneli 620 pikselle sınırlandı.
+- Davranış ayrı `feature/responsive-home-layout` dalında ve temiz `main`
+  tabanlı çalışma ağacında geliştirildi.
+- TDD RED kanıtında 1920 piksel görünümde ana ekran genişliği 1180 pikselde
+  kalıyordu; yeni Playwright testi bu değerin en az 1680 olmasını bekliyordu.
+- Doğrulama: lint ve TypeScript strict kontrolü geçti, `28/28` birim testi,
+  production build, `3/3` web E2E, `2/2` Electron E2E ve `npm audit` 0 açıkla
+  geçti.
+- İlerleme yüzdesi değişmedi; çalışma mevcut M7 arayüz temelinin geniş ekran
+  kullanılabilirliğini iyileştirdi.
+- Kalan iş: analiz, ders ve ilerleme ekranlarının geniş ekran kullanımı ayrı
+  görsel kabul ve feature çalışmalarıyla ele alınmalı.
+- Sıradaki adım: kullanıcının masaüstü tam ekran görüntüsüyle görsel kabulü.
+
 ### 2026-07-27 — Ders ve soru çıktılarında runtime sözleşme kapısı
 
 - `lesson.v1` ve `question.v1` sağlayıcı çıktıları için çalışma zamanı Zod
@@ -195,8 +310,8 @@ Son tam doğrulamada:
 
 - Lint: geçti
 - TypeScript strict kontrolü: geçti
-- Birim testleri: `28/28`
-- Web E2E: `2/2`
+- Birim testleri: `34/34`
+- Web E2E: `3/3`
 - Masaüstü E2E: `2/2`
 - Paketlenmiş Windows uygulamasında gerçek PDF analizi: geçti
 - Uygulama kapanıp açıldığında yarım analizi sürdürme: geçti

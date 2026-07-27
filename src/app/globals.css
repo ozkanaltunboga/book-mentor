@@ -103,6 +103,7 @@ button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px sol
 .card-heading a { color: var(--forest); font-weight: 700; font-size: 12px; display: flex; gap: 4px; align-items: center; }
 .chart-frame { height: 255px; margin-top: 18px; }
 .chart-frame.tall { height: 330px; }
+.chart-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
 .legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 10px; color: var(--muted); }
 .legend span { display: flex; align-items: center; gap: 5px; }
 .legend i { width: 8px; height: 8px; border-radius: 99px; }
@@ -215,6 +216,28 @@ button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px sol
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+@media (min-width: 1440px) {
+  .site-header,
+  .page-shell { width: min(1760px, calc(100% - 160px)); }
+  .home-grid {
+    grid-template-columns: minmax(0, 1.22fr) minmax(460px, .78fr);
+    gap: clamp(90px, 7vw, 140px);
+  }
+  .hero-copy { max-width: 720px; }
+  .upload-panel { width: 100%; max-width: 620px; justify-self: end; }
+  .dashboard .chart-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(420px, .8fr);
+  }
+  .dashboard .chart-frame { height: 310px; }
+  .lesson-layout {
+    grid-template-columns: 320px minmax(0, 1100px);
+    gap: clamp(72px, 6vw, 120px);
+    justify-content: center;
+  }
+  .lesson-content { max-width: none; }
+  .reading-card > p,
+  .reading-card blockquote p { max-width: 85ch; }
 }
 @media (max-width: 850px) {
   .site-header p { display: none; }
