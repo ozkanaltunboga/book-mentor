@@ -71,6 +71,63 @@ describe("hâkimiyet ve tekrar", () => {
     });
   });
 
+  it("aynı sorudaki kritik hata tekrarlarını tek olay sayar ve düzeltmeyi korur", () => {
+    const criticalError: Evaluation = {
+      ...evaluation,
+      classification: "critical_error",
+      score: 20,
+      criticalErrors: ["Kritik çelişki"],
+      feedback: "Kritik hata var.",
+      nextAction: "reteach",
+    };
+    expect(calculateMasteryFromEvidence([
+      { questionId: "question-1", evaluation: criticalError },
+      { questionId: "question-1", evaluation: criticalError },
+      { questionId: "question-1", evaluation },
+    ])).toMatchObject({
+      knowledgeMastery: 20,
+      independentCorrectCount: 1,
+      criticalErrorCount: 1,
+    });
+  });
+
+  it("belirsiz cevabın önceki yanlış kanıtı sessizce kaldırmasına izin vermez", () => {
+    const incorrect: Evaluation = {
+      ...evaluation,
+      classification: "incorrect",
+      score: 0,
+      feedback: "Henüz doğru değil.",
+      nextAction: "reteach",
+    };
+    const uncertain: Evaluation = {
+      ...evaluation,
+      classification: "uncertain",
+      score: 0,
+      confidence: 0.2,
+      feedback: "Daha fazla ayrıntı gerekli.",
+      nextAction: "clarify",
+    };
+    expect(calculateMasteryFromEvidence([
+      { questionId: "question-1", evaluation: incorrect },
+      { questionId: "question-1", evaluation: uncertain },
+      { questionId: "question-2", evaluation },
+    ])).toMatchObject({
+      knowledgeMastery: 12,
+      recallConfidence: 7,
+      independentCorrectCount: 1,
+    });
+  });
+
+  it.each([
+    [49, 0],
+    [50, 1],
+    [70, 3],
+    [85, 7],
+    [95, 14],
+  ])("%i mastery için %i günlük tekrar aralığı seçer", (mastery, intervalDays) => {
+    expect(scheduleReview(mastery, new Date("2026-07-26T10:00:00Z")).intervalDays).toBe(intervalDays);
+  });
+
   it("çok zayıf konuyu aynı oturumda tekrar planlar", () => {
     const now = new Date("2026-07-26T10:00:00Z");
     const review = scheduleReview(20, now);
