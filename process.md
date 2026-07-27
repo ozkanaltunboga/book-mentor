@@ -102,6 +102,34 @@ verilmiş mühendislik tahminidir.
 
 ## Değişiklik günlüğü
 
+### 2026-07-27 — Gerçek PDF bölüm yapısı sağlamlaştırması
+
+- Geliştirme `main` yerine `feature/pdf-structure-hardening` dalında TDD ile
+  başlatıldı. Bundan sonraki özellikler için `feature/*`, hata düzeltmeleri için
+  `fix/*` ve pull request üzerinden ana dala birleştirme kuralı kalıcılaştırıldı.
+- İçindekiler başlıklı veya yoğun bölüm/sayfa numarası deseni taşıyan sayfalar
+  fiziksel bölüm başlangıcı olmaktan çıkarıldı.
+- Bölüm başlıklarının sonundaki baskı sayfa numaraları temizleniyor ve ardışık
+  sayfalarda tekrarlanan aynı bölüm üstbilgisi tek bölüm aralığında birleşiyor.
+- Başlık tespiti sayfanın ilk altı anlamlı satırıyla sınırlandı; önsöz/içindekiler
+  sayfaları açık bölüm bulunan kitaplarda yapay ilk bölüm üretmiyor.
+- Tek bölüm için sezgisel süre tahmini 480 dakika ile sınırlandı; ekran
+  görüntülerinde görülen 835+ dakikalık aykırı değer regresyon testine alındı.
+- Kalıcı `test:coverage` komutu ve Vitest V8 coverage sağlayıcısı eklendi;
+  üretilen `coverage/` çıktısı ESLint kapsamından çıkarıldı.
+- TDD kanıtı: RED aşamasında yeni 3 test hedef kusurlar nedeniyle başarısızdı;
+  GREEN aşamasında analiz testleri `6/6` geçti. `analysis.ts` coverage:
+  statements `%98,24`, branches `%88,88`, functions `%100`, lines `%100`.
+- Tam doğrulama: lint uyarısız, TypeScript strict, `31/31` birim testi,
+  production build, web E2E `2/2`, Electron E2E `2/2` ve `npm audit` 0 açık.
+- İlerleme etkisi: M2 sezgisel yapı çıkarımı daha güvenilir hale geldi; gerçek
+  bölüm-alt başlık-konu hiyerarşisi ve semantik çıkarım hâlen M3 kapsamındadır.
+- Kalan risk: Daha önce tamamlanmış kitaplar otomatik yeniden analiz edilmez.
+  Mevcut yanlış sonuçları görmek için kitap silinip yeniden yüklenmelidir;
+  ilerlemeyi koruyan sürümlü yeniden analiz ayrı bir özellik olarak tasarlanacak.
+- Sıradaki adım: Aynı gerçek LPIC PDF ile manuel kabul testi; ardından bölüm,
+  konu ve mikro konu hiyerarşisi ile düşük güven inceleme akışı.
+
 ### 2026-07-27 — Ders ve soru çıktılarında runtime sözleşme kapısı
 
 - `lesson.v1` ve `question.v1` sağlayıcı çıktıları için çalışma zamanı Zod

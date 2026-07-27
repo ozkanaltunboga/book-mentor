@@ -41,6 +41,17 @@ sayılmaz:
 Yalnızca gerçekten çalıştırılmış test sonuçları yazılmalı; başarısız veya
 çalıştırılmamış kontroller açıkça belirtilmelidir.
 
+## Zorunlu dal çalışma modeli
+
+- `main` her zaman dağıtıma hazır ve doğrudan özellik geliştirmesine kapalıdır.
+- Her yeni özellik güncel ve temiz `main` üzerinden `feature/<kısa-ad>` dalında
+  başlatılır. Hata düzeltmeleri gerektiğinde `fix/<kısa-ad>` kullanılır.
+- TDD RED/GREEN checkpoint commit'leri çalışma dalında korunur.
+- Tam kalite kapıları ve dokümantasyon tamamlanmadan dal `main` ile
+  birleştirilmez. Birleştirme kullanıcı onayı ve pull request incelemesiyle
+  yapılır.
+- Paylaşılan özellik dalında geçmiş yeniden yazılmaz ve force push yapılmaz.
+
 ## Zorunlu GitHub teslimi
 
 Resmî uzak depo:
